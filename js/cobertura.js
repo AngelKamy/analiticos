@@ -9,6 +9,9 @@ document.addEventListener('DOMContentLoaded', function () {
   const tarjetaDetalleInfo = document.getElementById('detalleInfo');
   const textoDetalle = document.getElementById('textoDetalle');
 
+  // Array para almacenar instancias de gráficos
+  let chartInstances = [];
+  
   const coloresPorGrupoEdad = {
     'Niño': { backgroundColor: 'rgba(35, 155, 86, 0.2)', borderColor: '#239B56' },
     'Adolescente': { backgroundColor: 'rgba(31, 97, 141, 0.2)', borderColor: '#1F618D' },
@@ -26,7 +29,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function initAnoSelect() {
     inicializarSelect(anoSelect, "Seleccione año", Object.keys(datos));
-    anoSelect.value = Object.keys(datos)[0]; // Selección por defecto
+    anoSelect.value = Object.keys(datos)[0];
     actualizarMesSelect();
   }
 
@@ -35,7 +38,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (anoSeleccionado) {
       const meses = Object.keys(datos[anoSeleccionado]);
       inicializarSelect(mesSelect, "Seleccione mes", meses);
-      mesSelect.value = meses[0]; // Selección por defecto
+      mesSelect.value = meses[0];
       actualizarUnidadSelect();
     }
   }
@@ -46,7 +49,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (anoSeleccionado && mesSeleccionado) {
       const unidades = datos[anoSeleccionado][mesSeleccionado].map(unidad => unidad.nombre);
       inicializarSelect(unidadSelect, "Seleccione una unidad", unidades);
-      unidadSelect.value = unidades[0]; // Selección por defecto
+      unidadSelect.value = unidades[0];
       actualizarGrupoEdadSelect();
     }
   }
@@ -59,24 +62,28 @@ document.addEventListener('DOMContentLoaded', function () {
       const unidadDatos = datos[anoSeleccionado][mesSeleccionado].find(u => u.nombre === unidadSeleccionada);
       const gruposEdad = Object.keys(unidadDatos.gruposEdad);
       inicializarSelect(grupoEdadSelect, "Seleccione un grupo de edad", ["todos", ...gruposEdad]);
-      grupoEdadSelect.value = 'todos'; // Selección por defecto
+      grupoEdadSelect.value = 'todos';
       actualizarGraficos();
     }
   }
 
   function actualizarGraficos() {
+    // Destruir gráficos anteriores
+    chartInstances.forEach(chart => chart.destroy());
+    chartInstances = [];
+    cardsGrid.innerHTML = '';
+
     const anoSeleccionado = anoSelect.value;
     const mesSeleccionado = mesSelect.value;
     const unidadSeleccionada = unidadSelect.value;
     const grupoEdadSeleccionado = grupoEdadSelect.value;
-    cardsGrid.innerHTML = '';
 
     if (anoSeleccionado && mesSeleccionado && unidadSeleccionada && grupoEdadSeleccionado) {
       const unidadDatos = datos[anoSeleccionado][mesSeleccionado].find(u => u.nombre === unidadSeleccionada);
       const grupos = grupoEdadSeleccionado === 'todos' ? unidadDatos.gruposEdad : { [grupoEdadSeleccionado]: unidadDatos.gruposEdad[grupoEdadSeleccionado] };
       
       Object.entries(grupos).forEach(([grupo, info]) => {
-        crearGrafico(grupo, info, unidadSeleccionada);
+        chartInstances.push(crearGrafico(grupo, info, unidadSeleccionada));
       });
     }
   }
@@ -108,7 +115,18 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
     const options = {
-      elements: { line: { borderWidth: 3 } },
+      animation: {
+        duration: 600,
+        easing: 'easeOutQuart',
+      },
+      responsive: true,
+      maintainAspectRatio: false,
+      elements: { 
+        line: { 
+          tension: 0.08,
+          borderWidth: 3 
+        } 
+      },
       scales: {
         r: {
           angleLines: { display: false },
@@ -123,10 +141,16 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     };
 
-    new Chart(canvas.getContext('2d'), { type: 'radar', data: data, options: options });
+    const newChart = new Chart(canvas.getContext('2d'), { 
+      type: 'radar', 
+      data: data, 
+      options: options 
+    });
 
     cardDiv.addEventListener('mouseenter', () => mostrarDetalles(grupoEdad, datosGrupoEdad, unidadMedica));
     cardDiv.addEventListener('mouseleave', () => (tarjetaDetalleInfo.style.display = 'none'));
+
+    return newChart;
   }
 
   function mostrarDetalles(grupoEdad, datosGrupoEdad, unidadMedica) {
@@ -140,18 +164,10 @@ document.addEventListener('DOMContentLoaded', function () {
     tarjetaDetalleInfo.style.display = 'block';
   }
 
-  anoSelect.addEventListener('change', () => {
-    actualizarMesSelect();
-    actualizarGraficos();
-  });
-  mesSelect.addEventListener('change', () => {
-    actualizarUnidadSelect();
-    actualizarGraficos();
-  });
-  unidadSelect.addEventListener('change', () => {
-    actualizarGrupoEdadSelect();
-    actualizarGraficos();
-  });
+  // Event listeners
+  anoSelect.addEventListener('change', actualizarGraficos);
+  mesSelect.addEventListener('change', actualizarGraficos);
+  unidadSelect.addEventListener('change', actualizarGraficos);
   grupoEdadSelect.addEventListener('change', actualizarGraficos);
 
   initAnoSelect();
