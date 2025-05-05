@@ -1,19 +1,336 @@
 import { configuracionIndicadores, datosProductividad, etiquetasIndicadores } from "./JSONprod.js";
 
-// Registrar el plugin
-Chart.register(ChartDataLabels);
-
 document.addEventListener('DOMContentLoaded', function () {
-    const anoSelect       = document.getElementById('anoSelect');
-    const mesSelect       = document.getElementById('mesSelect');
+    const anoSelect = document.getElementById('anoSelect');
+    const mesSelect = document.getElementById('mesSelect');
     const indicadorSelect = document.getElementById('indicadorSelect');
-    const ctx             = document.getElementById('productividadChart').getContext('2d');
-    let chart;
+    const chartContainer = d3.select("#productividadChart");
+    
+    const margin = { top: 80, right: 140, bottom: 50, left: 200 };
+    const width = 1000 - margin.left - margin.right;
+    const height = 600 - margin.top - margin.bottom;
+    
+    let svg, xScale, yScale, tooltip;
 
-    // Inicializar selects y gráfico
-    inicializarSelects();
+    function initSVG() {
+        chartContainer.html('');
+        const svgEl = chartContainer.append("svg")
+            .attr("width", width + margin.left + margin.right)
+            .attr("height", height + margin.top + margin.bottom)
+            .style("background", "#fff")
+            .style("border-radius", "10px")
+            .style("box-shadow", "0 4px 8px rgba(0,0,0,0.1)");
 
-    // Event listeners para los selects
+        // Título del gráfico
+        svgEl.append("text")
+            .attr("id", "tituloGrafica")
+            .attr("x", margin.left + width / 2)
+            .attr("y", 30)
+            .attr("text-anchor", "middle")
+            .style("font-family", "Montserrat")
+            .style("font-size", "16px")
+            .style("fill", "#2c3e50")
+            .style("font-weight", "700");
+
+        svg = svgEl.append("g")
+            .attr("transform", `translate(${margin.left},${margin.top})`);
+        
+        tooltip = d3.select("body").append("div")
+            .attr("class", "chart-tooltip")
+            .style("position", "absolute")
+            .style("background", "rgba(44,62,80,0.9)")
+            .style("color", "#fff")
+            .style("padding", "8px 12px")
+            .style("border-radius", "6px")
+            .style("font-family", "Montserrat")
+            .style("font-size", "14px")
+            .style("pointer-events", "none")
+            .style("opacity", 0);
+    }
+
+    function actualizarGrafico() {
+        if (!anoSelect.value || !mesSelect.value) return;
+
+        const año = anoSelect.value;
+        const mes = mesSelect.value;
+        const idx = +indicadorSelect.value;
+
+        // Actualizar título dinámico
+        d3.select("#tituloGrafica")
+            .text(etiquetasIndicadores[idx] || "Indicador de productividad");
+
+        const datos = (datosProductividad[año]?.[mes] || [])
+            .map(d => ({ unidad: d.unidad, valor: d.indicador[idx] || 0 }))
+            .filter(d => d.valor > 0)
+            .sort((a, b) => b.valor - a.valor);
+
+        if (datos.length === 0) {
+            svg.selectAll(".bar, .label, .x-axis, .y-axis, .umbral-superior, .umbral-inferior, .umbral-label, .leyenda-container").remove();
+            return;
+        }
+
+        const config = configuracionIndicadores[año]?.[mes]?.[idx] || {};
+
+        crearEscalas(datos);
+        dibujarEjes(datos);
+        dibujarUmbrales(config);
+        dibujarBarras(datos, config, idx);
+        dibujarEtiquetas(datos);
+        dibujarLeyenda(config);
+    }
+
+    function crearEscalas(datos) {
+        const padding = datos.length > 30 ? 0.05 : 
+                       datos.length > 20 ? 0.1 : 
+                       datos.length > 10 ? 0.15 : 0.2;
+
+        yScale = d3.scaleBand()
+            .domain(datos.map(d => d.unidad))
+            .range([0, height])
+            .padding(padding);
+
+        xScale = d3.scaleLinear()
+            .domain([0, d3.max(datos, d => d.valor) * 1.1])
+            .range([0, width])
+            .nice();
+    }
+
+    function dibujarEjes(datos) {
+        svg.selectAll(".x-axis").data([null]).join(
+            enter => enter.append("g")
+                .attr("class", "x-axis")
+                .attr("transform", `translate(0,${height})`),
+            update => update
+        )
+        .transition().duration(800)
+        .call(d3.axisBottom(xScale).ticks(6))
+        .selectAll("text")
+            .style("font-family", "Montserrat")
+            .style("font-size", "12px");
+
+        svg.selectAll(".y-axis").data([null]).join(
+            enter => enter.append("g").attr("class", "y-axis"),
+            update => update
+        )
+        .call(d3.axisLeft(yScale)
+            .tickSize(0)
+            .tickPadding(10))
+        .selectAll("text")
+            .style("font-family", "Montserrat")
+            .style("font-size", () => {
+                if (datos.length > 30) return "9px";
+                if (datos.length > 20) return "10px";
+                return "12px";
+            })
+            .call(truncarTexto, margin.left - 20);
+    }
+
+    function truncarTexto(selection, maxWidth) {
+        selection.each(function() {
+            const text = d3.select(this);
+            const textoOriginal = text.text();
+            const fontSize = parseFloat(text.style("font-size"));
+            const maxCaracteres = Math.floor(maxWidth / (fontSize * 0.6));
+            
+            if (textoOriginal.length > maxCaracteres) {
+                text.text(textoOriginal.substring(0, maxCaracteres - 3) + "...");
+            }
+        });
+    }
+
+    function dibujarBarras(datos, config, idx) {
+        const bars = svg.selectAll(".bar").data(datos, d => d.unidad);
+
+        bars.exit()
+            .transition().duration(300)
+            .attr("width", 0)
+            .remove();
+
+        bars.enter()
+            .append("rect")
+            .attr("class", "bar")
+            .attr("x", 0)
+            .attr("y", d => yScale(d.unidad) + yScale.bandwidth() * 0.1)
+            .attr("height", yScale.bandwidth() * 0.8)
+            .attr("width", 0)
+            .attr("fill", d => calcularColor(d.valor, config, idx))
+            .style("cursor", "pointer")
+            .on("mouseover", mostrarTooltip)
+            .on("mouseout", ocultarTooltip)
+            .merge(bars)
+            .transition().duration(800)
+            .attr("y", d => yScale(d.unidad) + yScale.bandwidth() * 0.1)
+            .attr("height", yScale.bandwidth() * 0.8)
+            .attr("width", d => xScale(d.valor))
+            .attr("fill", d => calcularColor(d.valor, config, idx));
+    }
+
+    function dibujarEtiquetas(datos) {
+        svg.selectAll(".label").remove();
+
+        svg.selectAll(".label")
+            .data(datos)
+            .join("text")
+            .attr("class", "label")
+            .attr("x", d => xScale(d.valor) + 8)
+            .attr("y", d => yScale(d.unidad) + yScale.bandwidth()/2)
+            .attr("dy", "0.35em")
+            .style("font-family", "Montserrat")
+            .style("font-size", datos.length > 30 ? "10px" : "12px")
+            .style("font-weight", "600")
+            .style("fill", "#2c3e50")
+            .text(d => d.valor.toFixed(1))
+            .style("opacity", 0)
+            .transition().duration(800)
+            .style("opacity", 1);
+    }
+
+    function calcularColor(valor, config, idx) {
+        if (!config?.backgroundColors) return "#e74c3c";
+        
+        if (idx === 0) {
+            if (valor <= config.valorMinimoRojo || valor > config.umbralSuperior) {
+                return config.backgroundColors[0];
+            } else if (valor > config.valorMinimoRojo && valor < config.umbralInferior) {
+                return config.backgroundColors[2];
+            } else {
+                return config.backgroundColors[1];
+            }
+        }
+        
+        if (valor > config.umbralSuperior) return config.backgroundColors[0];
+        if (valor >= config.umbralInferior) return config.backgroundColors[1];
+        return config.backgroundColors[2];
+    }
+
+    function dibujarUmbrales(config) {
+        svg.selectAll(".umbral-superior, .umbral-inferior, .umbral-label").remove();
+
+        if (config.umbralSuperior != null) {
+            svg.append("line")
+                .attr("class", "umbral-superior")
+                .attr("x1", xScale(config.umbralSuperior))
+                .attr("x2", xScale(config.umbralSuperior))
+                .attr("y1", -10)
+                .attr("y2", height + 10)
+                .attr("stroke", config.colorSuperior)
+                .attr("stroke-width", 2)
+                .attr("stroke-dasharray", "4 2");
+
+            svg.append("text")
+                .attr("class", "umbral-label")
+                .attr("x", xScale(config.umbralSuperior))
+                .attr("y", -15)
+                .attr("text-anchor", "middle")
+                .style("font-family", "Montserrat")
+                .style("font-size", "12px")
+                .text(config.umbralSuperior);
+        }
+
+        if (config.umbralInferior != null) {
+            svg.append("line")
+                .attr("class", "umbral-inferior")
+                .attr("x1", xScale(config.umbralInferior))
+                .attr("x2", xScale(config.umbralInferior))
+                .attr("y1", -10)
+                .attr("y2", height + 10)
+                .attr("stroke", config.colorInferior)
+                .attr("stroke-width", 1.5)
+                .attr("stroke-dasharray", "5 5");
+
+            svg.append("text")
+                .attr("class", "umbral-label")
+                .attr("x", xScale(config.umbralInferior))
+                .attr("y", -15)
+                .attr("text-anchor", "middle")
+                .style("font-family", "Montserrat")
+                .style("font-size", "12px")
+                .text(config.umbralInferior);
+        }
+    }
+
+    function dibujarLeyenda(config) {
+        svg.selectAll(".leyenda-container").remove();
+        
+        const leyendaData = [
+            { color: config.backgroundColors[0], text: `> ${config.umbralSuperior}` },
+            { color: config.backgroundColors[1], text: `${config.umbralInferior} - ${config.umbralSuperior}` },
+            { color: config.backgroundColors[2], text: `< ${config.umbralInferior}` }
+        ];
+
+        const legend = svg.append("g")
+            .attr("class", "leyenda-container")
+            .attr("transform", `translate(${width + 30}, 20)`);
+
+        leyendaData.forEach((d, i) => {
+            legend.append("rect")
+                .attr("x", 0)
+                .attr("y", i * 28)
+                .attr("width", 18)
+                .attr("height", 18)
+                .attr("fill", d.color)
+                .attr("rx", 4)
+                .attr("ry", 4)
+                .style("stroke", "#ccc")
+                .style("stroke-width", 1);
+
+            legend.append("text")
+                .attr("x", 25)
+                .attr("y", i * 28 + 13)
+                .style("font-family", "Montserrat")
+                .style("font-size", "12px")
+                .style("fill", "#2c3e50")
+                .text(d.text);
+        });
+    }
+
+    function mostrarTooltip(event, d) {
+        d3.select(event.currentTarget)
+            .transition().duration(200)
+            .attr("opacity", 0.8);
+
+        tooltip.html(`
+            <strong>${d.unidad}</strong><br>
+            ${etiquetasIndicadores[indicadorSelect.value]}<br>
+            Valor: <span style="font-weight:600">${d.valor.toFixed(1)}</span>
+        `)
+        .style("left", `${event.pageX + 10}px`)
+        .style("top", `${event.pageY - 25}px`)
+        .transition().duration(200)
+        .style("opacity", 0.9);
+    }
+
+    function ocultarTooltip(event) {
+        d3.select(event.currentTarget)
+            .transition().duration(200)
+            .attr("opacity", 1);
+
+        tooltip.transition().duration(200)
+               .style("opacity", 0);
+    }
+
+    function cargarAnos() {
+        anoSelect.innerHTML = '';
+        Object.keys(datosProductividad).forEach(a => {
+            anoSelect.add(new Option(a, a));
+        });
+    }
+
+    function cargarMeses() {
+        mesSelect.innerHTML = '';
+        const mesesObj = datosProductividad[anoSelect.value] || {};
+        Object.keys(mesesObj).forEach(m => {
+            mesSelect.add(new Option(m, m));
+        });
+    }
+
+    function cargarIndicadores() {
+        indicadorSelect.innerHTML = '';
+        etiquetasIndicadores.forEach((e, i) => {
+            indicadorSelect.add(new Option(e, i));
+        });
+    }
+
     anoSelect.addEventListener('change', () => {
         cargarMeses();
         cargarIndicadores();
@@ -27,157 +344,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     indicadorSelect.addEventListener('change', actualizarGrafico);
 
-    function inicializarSelects() {
-        cargarAnos();
-        cargarMeses();
-        cargarIndicadores();
-        actualizarGrafico(); // Inicializar el gráfico por primera vez
-    }
-
-    function cargarAnos() {
-        Object.keys(datosProductividad).forEach(ano => {
-            let option = new Option(ano, ano);
-            anoSelect.add(option);
-        });
-    }
-
-    function cargarMeses() {
-        const meses = datosProductividad[anoSelect.value];
-        mesSelect.innerHTML = ''; // Limpiar meses existentes
-        Object.keys(meses).forEach(mes => {
-            let option = new Option(mes, mes);
-            mesSelect.add(option);
-        });
-    }
-
-    function cargarIndicadores() {
-        indicadorSelect.innerHTML = ''; // Limpiar indicadores existentes
-        etiquetasIndicadores.forEach((etiqueta, index) => {
-            let option = new Option(etiqueta, index); // Usar el índice como valor
-            indicadorSelect.add(option);
-        });
-    }
-
-    function actualizarGrafico() {
-        const ano  = anoSelect.value;
-        const mes  = mesSelect.value;
-        const idx  = parseInt(indicadorSelect.value);
-        const datos = datosProductividad[ano][mes];
-
-        if (chart) chart.destroy(); // Destruye el gráfico anterior
-
-        const configuracionActual = configuracionIndicadores[ano][mes][idx];
-
-        let datosFiltrados = datos.map(item => ({
-            unidad: item.unidad,
-            valor: item.indicador[idx] || 0
-        }))
-        .filter(item => item.valor !== 0)
-        .sort((a, b) => b.valor - a.valor);
-
-        const backgroundColors = datosFiltrados.map(item => {
-            const valor = item.valor;
-            if (idx === 0) {
-                if (valor > configuracionActual.umbralSuperior || valor <= 10) {
-                    return configuracionActual.backgroundColors[0];
-                } else if (valor > 10 && valor < configuracionActual.umbralInferior) {
-                    return configuracionActual.backgroundColors[2];
-                } else {
-                    return configuracionActual.backgroundColors[1];
-                }
-            } else if (idx === 25) {
-                if (valor > configuracionActual.umbralSuperior || valor <= configuracionActual.valorMinimoRojo) {
-                    return configuracionActual.backgroundColors[0];
-                } else if (valor >= configuracionActual.umbralInferior) {
-                    return configuracionActual.backgroundColors[1];
-                } else {
-                    return configuracionActual.backgroundColors[2];
-                }
-            } else {
-                if (valor > configuracionActual.umbralSuperior)      return configuracionActual.backgroundColors[0];
-                else if (valor >= configuracionActual.umbralInferior) return configuracionActual.backgroundColors[1];
-                else                                                   return configuracionActual.backgroundColors[2];
-            }
-        });
-
-        const borderColors = backgroundColors;
-
-        chart = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: datosFiltrados.map(item => item.unidad),
-                datasets: [{
-                    label: etiquetasIndicadores[idx],
-                    data: datosFiltrados.map(item => item.valor),
-                    backgroundColor: backgroundColors,
-                    borderColor: borderColors,
-                    borderWidth: 2,
-                    clip: false            // permite que las etiquetas se “salgan”
-                }]
-            },
-            options: {
-                layout: {
-                    padding: {
-                        top:    0,
-                        bottom: 0,
-                        left:   0,
-                        right:  60  // suficiente espacio para los data‑labels
-                    }
-                },
-                indexAxis: 'y',
-                scales: {
-                    x: {
-                        beginAtZero: true,
-                        ticks: { stepSize: 2 }
-                    },
-                    y: {
-                        ticks: {
-                            autoSkip:  false,
-                            maxRotation: 0,
-                            minRotation: 0
-                        },
-                        barThickness: 20
-                    }
-                },
-                plugins: {
-                    legend: {
-                        labels: {
-                            font: { family: 'Montserrat' }
-                        }
-                    },
-                    annotation: {
-                        annotations: {
-                            lineXSuperior: {
-                                type: 'line',
-                                xMin: configuracionActual.umbralSuperior,
-                                xMax: configuracionActual.umbralSuperior,
-                                borderColor: configuracionActual.colorSuperior,
-                                borderWidth: 1.5,
-                            },
-                            lineXInferior: {
-                                type: 'line',
-                                xMin: configuracionActual.umbralInferior,
-                                xMax: configuracionActual.umbralInferior,
-                                borderColor: configuracionActual.colorInferior,
-                                borderWidth: 1,
-                                borderDash: [5, 5]
-                            }
-                        }
-                    },
-                    datalabels: {
-                        anchor: 'end',
-                        align:  'right',
-                        color:  '#333',
-                        font:   {
-                            weight: 'bold',
-                            size:   12,
-                            family: 'Montserrat'
-                        },
-                        formatter: value => value
-                    }
-                }
-            },
-            plugins: [ ChartDataLabels ] // Registrar el plugin
-        });
-    }
+    initSVG();
+    cargarAnos();
+    cargarMeses();
+    cargarIndicadores();
+    actualizarGrafico();
 });
