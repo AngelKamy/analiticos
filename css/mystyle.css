@@ -110,6 +110,11 @@ hr {
   background-color: #ecf0f1;
   height: auto;
 }
+.grid_container {
+  display: grid;
+  gap: 20px;
+  margin-top: 20px;
+}
 
 /* ============== COMPONENTES ============== */
 /* Tarjetas */
@@ -177,7 +182,7 @@ select {
 }
 
 .axis text {
-  font-family: 'Montserrat', sans-serif;
+  font-family: "Montserrat", sans-serif;
   font-size: 12px;
   fill: #2c3e50;
 }
@@ -225,7 +230,7 @@ select {
 .chart-tooltip {
   backdrop-filter: blur(3px);
   border: 2px solid #18bc9c !important;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .tooltip-box {
@@ -233,7 +238,7 @@ select {
   padding: 12px;
   border-radius: 8px;
   border: 2px solid #18bc9c;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .valor-destacado {
@@ -292,10 +297,17 @@ select {
   .label-text {
     font-size: 10px;
   }
-  
+
   .label-bg {
     width: 50px !important;
     height: 20px !important;
+  }
+
+  #detalleInfo {
+    width: 90%;
+    left: 5% !important; /* Forzar posición */
+    bottom: 10px;
+    top: auto !important;
   }
 }
 
@@ -304,7 +316,7 @@ select {
     flex-direction: column;
     gap: 10px;
   }
-  
+
   .card {
     width: 100%;
     margin: 10px 0;
