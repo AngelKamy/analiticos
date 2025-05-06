@@ -1,16 +1,17 @@
 import { configuracionIndicadores, datosProductividad, etiquetasIndicadores } from "./JSONprod.js";
 
 document.addEventListener('DOMContentLoaded', function () {
-    const anoSelect = document.getElementById('anoSelect');
-    const mesSelect = document.getElementById('mesSelect');
-    const indicadorSelect = document.getElementById('indicadorSelect');
+    const yearTabs = document.getElementById('yearTabs');
+    const monthTabs = document.getElementById('monthTabs');
+    const indicadorList = document.getElementById('indicadorList');
     const chartContainer = d3.select("#productividadChart");
     
     const margin = { top: 80, right: 140, bottom: 50, left: 200 };
-    const width = 1000 - margin.left - margin.right;
+    const width = 1000  - margin.left - margin.right;
     const height = 600 - margin.top - margin.bottom;
     
     let svg, xScale, yScale, tooltip;
+    let selectedYear, selectedMonth, selectedIndicator = 0;
 
     function initSVG() {
         chartContainer.html('');
@@ -21,7 +22,6 @@ document.addEventListener('DOMContentLoaded', function () {
             .style("border-radius", "10px")
             .style("box-shadow", "0 4px 8px rgba(0,0,0,0.1)");
 
-        // Título del gráfico
         svgEl.append("text")
             .attr("id", "tituloGrafica")
             .attr("x", margin.left + width / 2)
@@ -49,13 +49,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function actualizarGrafico() {
-        if (!anoSelect.value || !mesSelect.value) return;
+        if (!selectedYear || !selectedMonth) return;
 
-        const año = anoSelect.value;
-        const mes = mesSelect.value;
-        const idx = +indicadorSelect.value;
+        const año = selectedYear;
+        const mes = selectedMonth;
+        const idx = selectedIndicator;
 
-        // Actualizar título dinámico
         d3.select("#tituloGrafica")
             .text(etiquetasIndicadores[idx] || "Indicador de productividad");
 
@@ -128,12 +127,11 @@ document.addEventListener('DOMContentLoaded', function () {
     function truncarTexto(selection, maxWidth) {
         selection.each(function() {
             const text = d3.select(this);
-            const textoOriginal = text.text();
+            const original = text.text();
             const fontSize = parseFloat(text.style("font-size"));
-            const maxCaracteres = Math.floor(maxWidth / (fontSize * 0.6));
-            
-            if (textoOriginal.length > maxCaracteres) {
-                text.text(textoOriginal.substring(0, maxCaracteres - 3) + "...");
+            const maxChars = Math.floor(maxWidth / (fontSize * 0.6));
+            if (original.length > maxChars) {
+                text.text(original.substring(0, maxChars - 3) + "...");
             }
         });
     }
@@ -157,7 +155,7 @@ document.addEventListener('DOMContentLoaded', function () {
             .style("cursor", "pointer")
             .on("mouseover", mostrarTooltip)
             .on("mouseout", ocultarTooltip)
-            .merge(bars)
+          .merge(bars)
             .transition().duration(800)
             .attr("y", d => yScale(d.unidad) + yScale.bandwidth() * 0.1)
             .attr("height", yScale.bandwidth() * 0.8)
@@ -173,7 +171,7 @@ document.addEventListener('DOMContentLoaded', function () {
             .join("text")
             .attr("class", "label")
             .attr("x", d => xScale(d.valor) + 8)
-            .attr("y", d => yScale(d.unidad) + yScale.bandwidth()/2)
+            .attr("y", d => yScale(d.unidad) + yScale.bandwidth() / 2)
             .attr("dy", "0.35em")
             .style("font-family", "Montserrat")
             .style("font-size", datos.length > 30 ? "10px" : "12px")
@@ -187,7 +185,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function calcularColor(valor, config, idx) {
         if (!config?.backgroundColors) return "#e74c3c";
-        
         if (idx === 0) {
             if (valor <= config.valorMinimoRojo || valor > config.umbralSuperior) {
                 return config.backgroundColors[0];
@@ -197,7 +194,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 return config.backgroundColors[1];
             }
         }
-        
         if (valor > config.umbralSuperior) return config.backgroundColors[0];
         if (valor >= config.umbralInferior) return config.backgroundColors[1];
         return config.backgroundColors[2];
@@ -291,7 +287,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         tooltip.html(`
             <strong>${d.unidad}</strong><br>
-            ${etiquetasIndicadores[indicadorSelect.value]}<br>
+            ${etiquetasIndicadores[selectedIndicator]}<br>
             Valor: <span style="font-weight:600">${d.valor.toFixed(1)}</span>
         `)
         .style("left", `${event.pageX + 10}px`)
@@ -310,39 +306,62 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function cargarAnos() {
-        anoSelect.innerHTML = '';
-        Object.keys(datosProductividad).forEach(a => {
-            anoSelect.add(new Option(a, a));
+        yearTabs.innerHTML = "";
+        Object.keys(datosProductividad).forEach((año, i) => {
+            const li = document.createElement("li");
+            li.textContent = año;
+            li.dataset.year = año;
+            if (i === 0) li.classList.add("active");
+            li.addEventListener("click", () => {
+                yearTabs.querySelectorAll("li").forEach(x => x.classList.remove("active"));
+                li.classList.add("active");
+                selectedYear = año;
+                cargarMeses();
+                cargarIndicadores();
+                actualizarGrafico();
+            });
+            yearTabs.appendChild(li);
         });
+        selectedYear = yearTabs.querySelector("li.active")?.dataset.year;
     }
 
     function cargarMeses() {
-        mesSelect.innerHTML = '';
-        const mesesObj = datosProductividad[anoSelect.value] || {};
-        Object.keys(mesesObj).forEach(m => {
-            mesSelect.add(new Option(m, m));
+        monthTabs.innerHTML = "";
+        const mesesObj = datosProductividad[selectedYear] || {};
+        Object.keys(mesesObj).forEach((mes, i) => {
+            const li = document.createElement("li");
+            li.textContent = mes;
+            li.dataset.mes = mes;
+            if (i === 0) li.classList.add("active");
+            li.addEventListener("click", () => {
+                monthTabs.querySelectorAll("li").forEach(x => x.classList.remove("active"));
+                li.classList.add("active");
+                selectedMonth = mes;
+                cargarIndicadores();
+                actualizarGrafico();
+            });
+            monthTabs.appendChild(li);
         });
+        selectedMonth = monthTabs.querySelector("li.active")?.dataset.mes;
     }
 
     function cargarIndicadores() {
-        indicadorSelect.innerHTML = '';
-        etiquetasIndicadores.forEach((e, i) => {
-            indicadorSelect.add(new Option(e, i));
+        indicadorList.innerHTML = "";
+        etiquetasIndicadores.forEach((texto, i) => {
+            const li = document.createElement("li");
+            li.textContent = texto;
+            li.dataset.idx = i;
+            if (i === 0) li.classList.add("active");
+            li.addEventListener("click", () => {
+                indicadorList.querySelectorAll("li").forEach(x => x.classList.remove("active"));
+                li.classList.add("active");
+                selectedIndicator = i;
+                actualizarGrafico();
+            });
+            indicadorList.appendChild(li);
         });
+        selectedIndicator = 0;
     }
-
-    anoSelect.addEventListener('change', () => {
-        cargarMeses();
-        cargarIndicadores();
-        actualizarGrafico();
-    });
-
-    mesSelect.addEventListener('change', () => {
-        cargarIndicadores();
-        actualizarGrafico();
-    });
-
-    indicadorSelect.addEventListener('change', actualizarGrafico);
 
     initSVG();
     cargarAnos();
