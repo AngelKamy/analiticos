@@ -2887,11 +2887,12 @@ export const configuracionIndicadores = {
             }
         },
         "Noviembre": {
-            0: {//CTE 01 - Productividad de Chequeo PrevenIMSS por personal de Enfermería.
+            0: {//CTE 01 - Productividad de Chequeo PrevenIMSS por personal de Enfermería."
                 umbralSuperior: 20, umbralInferior: 14,
                 colorSuperior: 'rgb(255, 99, 132)',
-                colorInferior: 'black', // Ejemplo de color
-                backgroundColors: ['rgba(246, 25, 21)', 'rgba(40, 180, 99)', 'rgba(253, 250, 53)'] // Ejemplo de colores para las barras
+                colorInferior: 'black',
+                backgroundColors: ['rgba(246, 25, 21)', 'rgba(40, 180, 99)', 'rgba(253, 250, 53)'],
+                valorMinimoRojo: 10 // Umbral adicional para definir valores <= 10 como rojo
             },
             1: {// Porcentaje API
                 umbralSuperior: 95,
