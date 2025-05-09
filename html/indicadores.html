@@ -31,7 +31,7 @@
                         </svg>
                     </a>
                 </li>
-                <li><a href="./indicadores.html">Indicadores</a></li>
+                <li><a href="./indicadores.html" class="active">Indicadores</a></li>
                 <li><a href="./coberturas.html">Coberturas</a></li>
                 <li><a href="./canales_endemicos.html">Canales endémicos</a></li>
             </ul>
@@ -39,26 +39,38 @@
     </nav>
 
     <div class="container_page layout">
-        <!-- BARRA LATERAL CON LISTA DE INDICADORES -->
         <aside class="sidebar">
             <h3>Indicadores</h3>
             <ul id="indicadorList"></ul>
         </aside>
 
-        <!-- CONTENIDO PRINCIPAL CON PESTAÑAS Y GRÁFICO -->
         <div class="main-content">
-            <!-- PESTAÑAS DE AÑO -->
             <nav class="tabs">
                 <ul id="yearTabs" class="tab-list"></ul>
             </nav>
-            <!-- PESTAÑAS DE MES -->
             <nav class="tabs-months">
                 <ul id="monthTabs" class="tab-list"></ul>
             </nav>
 
-            <div class="grid_container">
-                <div id="productividadChart" class="chart-container-d3"></div>
+            <div id="productividadChartContainer" style="display: block;">
+                <div id="productividadChart" class="chart-container-d3">
+                </div>
                 <p class="chart-footer">Fuente: SIAIS/ARIMAC/IBS - Actualizado al último corte disponible</p>
+            </div>
+
+            <div id="historicalChartContainer" style="display: none;">
+                <div class="historical-chart-header">
+                    <h3 id="historicalChartTitle"></h3>
+                    <button id="closeHistoricalChart">Cerrar</button>
+                </div>
+                <div id="historicalChart" class="chart-container-d3">
+                </div>
+                <div class="slider-controls">
+                    <button id="prevButton" title="Mes Anterior">&lt;</button> <div class="slider-container">
+                        <label for="timeSlider">Mes:</label>
+                        <input type="range" id="timeSlider" name="timeSlider" min="0" max="11" step="1" value="0">
+                    </div>
+                    <button id="nextButton" title="Mes Siguiente">&gt;</button> <span id="sliderValueLabel"></span> </div>
             </div>
         </div>
     </div>
