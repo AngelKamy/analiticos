@@ -143,11 +143,16 @@ hr {
   background: #18bc9c;
 }
 
-.menu_bar ul li a:active {
-  transform: translateY(1px);
-  box-shadow: 0 2px 8px rgba(44, 62, 80, 0.2);
-  background-color: rgba(44, 62, 80, 0.95);
+.menu_bar ul li a.active {
+  color: #18bc9c;
+  font-weight: 600;
+  border: none;           /* 🔄 Elimina cualquier borde */
+  outline: none;          /* 🔄 Elimina contorno si se queda después del clic */
+  box-shadow: none;       /* 🔄 Elimina sombra si hay */
+  background: transparent;/* 🔄 Asegura que no haya fondo */
 }
+
+
 
 /* ============== ASIDE FIXED ============== */
 .layout {
@@ -519,6 +524,125 @@ nav.tabs-months {
     top: auto !important;
   }
 }
+
+ /* Estilos adicionales específicos para canales endémicos */
+        .leyenda-zonas {
+            display: flex;
+            gap: 15px;
+            margin: 20px auto;
+            justify-content: center;
+            flex-wrap: wrap;
+            max-width: 800px;
+        }
+
+        .zona-item {
+            padding: 8px 12px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            font-size: 0.9em;
+            border: 1px solid rgba(0,0,0,0.1);
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .zona-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            display: inline-block;
+        }
+
+        .chart-header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .chart-header h3 {
+            color: #2c3e50;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .chart-header p {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+
+          /* Estilos básicos para el contenedor del gráfico histórico. Mover a mystyle.css preferiblemente */
+        .historical-chart-container {
+            margin-top: 30px;
+            padding: 25px;
+            background-color: #ffffff; /* Fondo blanco para contraste */
+            border-radius: 10px; /* Bordes redondeados consistentes */
+            box-shadow: 0 6px 18px rgba(0,0,0,0.12); /* Sombra más pronunciada */
+            border: 1px solid #dee2e6; /* Borde sutil */
+        }
+
+        .historical-chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e9ecef; /* Línea divisoria */
+        }
+
+        #historicalChartTitle {
+            color: #2c3e50; /* Color de título oscuro */
+            font-size: 1.3em; /* Tamaño de fuente ligeramente mayor */
+            font-weight: 600;
+        }
+
+        #closeHistoricalChart {
+            background-color: #dc3545; /* Rojo para cerrar */
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background-color 0.2s ease;
+        }
+        #closeHistoricalChart:hover {
+            background-color: #c82333;
+        }
+
+        .slider-container {
+            margin-top: 25px;
+            text-align: center;
+            padding: 15px;
+            background-color: #f8f9fa; /* Fondo claro para el slider */
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+        .slider-container label {
+            margin-right: 12px;
+            font-weight: 600;
+            color: #343a40; /* Color de etiqueta oscuro */
+        }
+        #timeSlider {
+            width: 70%;
+            vertical-align: middle;
+            cursor: pointer;
+        }
+        #sliderValueLabel {
+            margin-left: 15px;
+            font-weight: bold;
+            color: #007bff; /* Azul para el valor del slider */
+            min-width: 120px; /* Espacio para el texto */
+            display: inline-block;
+            background-color: #fff;
+            padding: 5px 10px;
+            border-radius: 5px;
+            border: 1px solid #ced4da;
+            font-size: 0.9em;
+        }
+        .chart-container-d3 { /*Asegúrate que esta clase en mystyle.css permita la visualización correcta*/
+            min-height: 350px; /* Altura mínima para el gráfico histórico */
+        }
+
 
 @media (max-width:480px) {
   body {
