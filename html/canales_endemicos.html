@@ -2,15 +2,13 @@
 <html lang="es">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Canales Endémicos | Analíticos Hidalgo</title>
-    <link rel="icon" href="https://puntomedio.mx/wp-content/uploads/2019/12/IMSS-logo.png">
+    <link rel="icon" href="https://puntomedio.mx/wp-content/uploads/2019/12/IMSS-logo.png" />
     <script src="https://d3js.org/d3.v7.min.js"></script>
-    <link rel="stylesheet" href="../css/mystyle.css">
-    <style>
-
-    </style>
+    <link rel="stylesheet" href="../css/mystyle.css" />
+    <style></style>
 </head>
 
 <body>
@@ -18,13 +16,15 @@
         <div class="encabezado">
             <div class="logo">
                 <a href="../index.html">
-                    <img src="../assets/descarga.png" alt="logo_imss">
+                    <img src="../assets/descarga.png" alt="logo_imss" />
                 </a>
             </div>
             <div class="titulo">
                 <h1>Dashboard Analíticos OOAD Hidalgo</h1>
-                <hr>
-                <h2>Coordinación delegacional de información y análisis estratégico</h2>
+                <hr />
+                <h2>
+                    Coordinación delegacional de información y análisis estratégico
+                </h2>
             </div>
         </div>
         <div class="menu_bar">
@@ -41,7 +41,7 @@
                 </li>
                 <li><a href="./indicadores.html">Indicadores</a></li>
                 <li><a href="./coberturas.html">Coberturas</a></li>
-                <li><a href="./canales_endemicos.html">Canales endémicos</a></li>
+                <li><a href="./canales_endemicos.html" class="active">Canales endémicos</a></li>
             </ul>
         </div>
     </nav>
@@ -49,7 +49,9 @@
     <div class="container_page">
         <!-- Pestañas de enfermedad -->
         <nav class="tabs">
-            <h3 style="margin-right: 15px; color: #2c3e50; font-size: 1em;">Enfermedad:</h3>
+            <h3 style="margin-right: 15px; color: #2c3e50; font-size: 1em">
+                Enfermedad:
+            </h3>
             <ul id="diseaseTabs" class="tab-list">
                 <li class="active" data-disease="dengue">Dengue</li>
                 <li data-disease="influenza">Influenza</li>
@@ -81,29 +83,29 @@
         <!-- Leyenda de zonas -->
         <div class="leyenda-zonas">
             <div class="zona-item">
-                <span class="zona-color" style="background-color: #2ecc71;"></span>
+                <span class="zona-color" style="background-color: #2ecc71"></span>
                 <span>Zona de seguridad</span>
             </div>
             <div class="zona-item">
-                <span class="zona-color" style="background-color: #f1c40f;"></span>
+                <span class="zona-color" style="background-color: #f1c40f"></span>
                 <span>Zona de alerta</span>
             </div>
             <div class="zona-item">
-                <span class="zona-color" style="background-color: #e74c3c;"></span>
+                <span class="zona-color" style="background-color: #e74c3c"></span>
                 <span>Zona de epidemia</span>
             </div>
             <div class="zona-item">
-                <span class="zona-color" style="background-color: #3498db; border: 1px solid #2980b9;"></span>
+                <span class="zona-color" style="background-color: #3498db; border: 1px solid #2980b9"></span>
                 <span>Casos observados</span>
             </div>
             <div class="zona-item">
-                <span class="zona-color" style="background-color: #9b59b6; border: 1px solid #8e44ad;"></span>
+                <span class="zona-color" style="background-color: #9b59b6; border: 1px solid #8e44ad"></span>
                 <span>Media histórica</span>
             </div>
         </div>
 
         <!-- Panel de detalles -->
-        <div id="detalleInfo" class="detalle-info" style="display: none;">
+        <div id="detalleInfo" class="detalle-info" style="display: none">
             <h3 id="tituloDetalle"></h3>
             <p id="textoDetalle"></p>
         </div>

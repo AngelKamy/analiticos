@@ -1,7 +1,7 @@
 import { configuracionIndicadores, datosProductividad, etiquetasIndicadores } from "./JSONprod.js";
 
 document.addEventListener('DOMContentLoaded', function () {
-    // ... (definiciones de constantes para elementos del DOM como antes) ...
+    // ... (selectores del DOM y variables de configuración como antes) ...
     const yearTabs = document.getElementById('yearTabs');
     const monthTabs = document.getElementById('monthTabs');
     const indicadorList = document.getElementById('indicadorList');
@@ -11,15 +11,13 @@ document.addEventListener('DOMContentLoaded', function () {
     const historicalChartMainContainer = d3.select("#historicalChartContainer");
     const historicalChartDiv = d3.select("#historicalChart");
     const historicalChartTitle = d3.select("#historicalChartTitle");
-    const timeSlider = d3.select("#timeSlider"); // Es un objeto D3
+    const timeSlider = d3.select("#timeSlider");
     const sliderValueLabel = d3.select("#sliderValueLabel");
     const closeHistoricalChartButton = d3.select("#closeHistoricalChart");
 
-    // NUEVOS BOTONES
     const prevButton = d3.select("#prevButton");
     const nextButton = d3.select("#nextButton");
 
-    // ... (márgenes, ancho, alto, variables globales como antes) ...
     const margin = { top: 80, right: 140, bottom: 50, left: 200 };
     const width = 1000 - margin.left - margin.right;
     const height = 600 - margin.top - margin.bottom;
@@ -35,8 +33,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let currentHistoricalData = [];
     const monthOrder = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
-
-    // --- INICIALIZACIÓN Y GRÁFICO PRINCIPAL (sin cambios significativos respecto al último JS) ---
+    // --- FUNCIONES DE INICIALIZACIÓN Y GRÁFICO PRINCIPAL (sin cambios relevantes aquí) ---
     function initSVG() {
         chartContainer.html('');
         const svgEl = chartContainer.append("svg")
@@ -70,15 +67,13 @@ document.addEventListener('DOMContentLoaded', function () {
             .style("font-size", "13px")
             .style("pointer-events", "none")
             .style("opacity", 0)
-            .style("z-index", 1000) 
+            .style("z-index", 1070)
             .style("box-shadow", "0 2px 5px rgba(0,0,0,0.2)");
     }
 
     function actualizarGrafico() {
-        console.log("Actualizando gráfico principal. Año:", selectedYear, "Mes:", selectedMonth, "Indicador:", selectedIndicator);
-        if (!selectedYear || !selectedMonth || !svg) { 
-            console.warn("Año, mes no seleccionado o SVG no inicializado. Saliendo de actualizarGrafico.");
-            if(svg) { 
+        if (!selectedYear || !selectedMonth || !svg) {
+            if(svg) {
                 svg.selectAll("*").remove();
                 svg.append("text")
                    .attr("x", width / 2)
@@ -101,7 +96,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const datosOriginales = datosProductividad[año]?.[mes] || [];
         const datos = datosOriginales
             .map(d => ({ unidad: d.unidad, valor: (d.indicador && d.indicador[idx] !== undefined) ? d.indicador[idx] : 0 }))
-            .filter(d => d.valor > 0) 
+            .filter(d => d.valor > 0)
             .sort((a, b) => b.valor - a.valor);
 
         if (datos.length === 0) {
@@ -122,7 +117,7 @@ document.addEventListener('DOMContentLoaded', function () {
         dibujarEjes(datos);
         dibujarUmbrales(config);
         dibujarBarras(datos, config, idx);
-        dibujarEtiquetas(datos, config); 
+        dibujarEtiquetas(datos, config);
         dibujarLeyenda(config);
     }
 
@@ -150,7 +145,7 @@ document.addEventListener('DOMContentLoaded', function () {
             .attr("class", "x-axis axis")
             .attr("transform", `translate(0,${height})`)
             .transition().duration(800)
-            .call(d3.axisBottom(xScale).ticks(Math.min(10, width / 80)).tickSizeOuter(0)) 
+            .call(d3.axisBottom(xScale).ticks(Math.min(10, Math.floor(width / 80))).tickSizeOuter(0))
             .selectAll("text")
                 .style("font-family", "Montserrat, sans-serif")
                 .style("font-size", "11px");
@@ -173,15 +168,15 @@ document.addEventListener('DOMContentLoaded', function () {
         selection.each(function() {
             const text = d3.select(this);
             let content = text.text();
-            if (text.node().getComputedTextLength() <= maxWidth) return; 
+            if (text.node().getComputedTextLength() <= maxWidth) return;
 
-            text.text(content + '...'); 
+            text.text(content + '...');
             while (text.node().getComputedTextLength() > maxWidth && content.length > 1) {
                 content = content.slice(0, -1);
                 text.text(content + '...');
             }
             if (content.length <=1 && text.node().getComputedTextLength() > maxWidth) {
-                 text.text(content[0] + '...'); 
+                 text.text(content[0] + '...');
             }
         });
     }
@@ -202,18 +197,19 @@ document.addEventListener('DOMContentLoaded', function () {
             .attr("height", yScale.bandwidth())
             .attr("width", 0)
             .style("cursor", "pointer")
-            .on("mouseover", (event, d) => mostrarTooltip(event, d, idx, config)) 
+            .on("mouseover", (event, d) => mostrarTooltip(event, d, idx, config))
             .on("mouseout", ocultarTooltip)
-            .on("click", (event, d) => mostrarGraficoHistorico(d.unidad))
+            // MODIFICACIÓN: Pasar selectedYear y selectedMonth a mostrarGraficoHistorico
+            .on("click", (event, d) => mostrarGraficoHistorico(d.unidad, selectedYear, selectedMonth))
           .merge(bars)
             .transition().duration(800)
             .attr("y", d => yScale(d.unidad))
             .attr("height", yScale.bandwidth())
-            .attr("width", d => xScale(Math.max(0, d.valor))) 
+            .attr("width", d => xScale(Math.max(0, d.valor)))
             .attr("fill", d => calcularColor(d.valor, config, idx));
     }
 
-    function dibujarEtiquetas(datos, config) { 
+    function dibujarEtiquetas(datos, config) {
         svg.selectAll(".label").remove();
         const numDecimales = config?.decimales ?? 1;
 
@@ -236,7 +232,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function calcularColor(valor, config, idx) {
         if (!config || !config.backgroundColors || config.umbralSuperior === undefined || config.umbralInferior === undefined) {
-            return "#3498db";
+            return "#007bff";
         }
         if (idx === 0 && config.valorMinimoRojo !== undefined) {
             if (valor <= config.valorMinimoRojo || valor > config.umbralSuperior) return config.backgroundColors[0];
@@ -279,7 +275,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    function mostrarTooltip(event, d, idx, config) { 
+    function mostrarTooltip(event, d, idx, config) {
         d3.select(event.currentTarget).transition().duration(150).style("opacity", 0.7);
         const numDecimales = config?.decimales ?? 1;
         tooltip.html(`
@@ -292,43 +288,41 @@ document.addEventListener('DOMContentLoaded', function () {
         .style("opacity", 0.95);
     }
 
-    function ocultarTooltip(event) { 
+    function ocultarTooltip(event) {
         d3.select(event.currentTarget).transition().duration(150).style("opacity", 1);
         tooltip.transition().duration(150).style("opacity", 0);
     }
 
     function cargarAnos() {
         yearTabs.innerHTML = "";
-        const years = Object.keys(datosProductividad).sort((a,b) => parseInt(b) - parseInt(a)); 
+        const years = Object.keys(datosProductividad).sort((a,b) => parseInt(b) - parseInt(a));
         if (years.length === 0) { console.error("No hay años en datosProductividad."); return; }
 
         years.forEach((año, i) => {
             const li = document.createElement("li");
             li.textContent = año;
             li.dataset.year = año;
-            if (i === 0 && !selectedYear) { selectedYear = año; } 
+            if (i === 0 && !selectedYear) { selectedYear = año; }
             if (año === selectedYear) { li.classList.add("active"); }
 
             li.addEventListener("click", () => {
                 yearTabs.querySelectorAll("li").forEach(x => x.classList.remove("active"));
                 li.classList.add("active");
                 selectedYear = año;
-                selectedMonth = null; 
+                selectedMonth = null;
                 cargarMeses();
             });
             yearTabs.appendChild(li);
         });
-        if (!selectedYear) selectedYear = years[0]; 
-        console.log("Años cargados. Año seleccionado inicial:", selectedYear);
+        if (!selectedYear && years.length > 0) selectedYear = years[0];
         cargarMeses();
     }
 
     function cargarMeses() {
         monthTabs.innerHTML = "";
         if (!selectedYear || !datosProductividad[selectedYear]) {
-            console.warn(`No hay datos para el año ${selectedYear} o el año no está seleccionado.`);
-            selectedMonth = null; 
-            cargarIndicadores(); 
+            selectedMonth = null;
+            cargarIndicadores();
             return;
         }
 
@@ -336,13 +330,12 @@ document.addEventListener('DOMContentLoaded', function () {
         const sortedMeses = Object.keys(mesesObj).sort((a, b) => monthOrder.indexOf(a) - monthOrder.indexOf(b));
 
         if (sortedMeses.length === 0) {
-            console.warn(`No hay meses definidos para el año ${selectedYear}`);
             selectedMonth = null;
             cargarIndicadores();
             return;
         }
         
-        if (!selectedMonth || !sortedMeses.includes(selectedMonth)) { 
+        if (!selectedMonth || !sortedMeses.includes(selectedMonth)) {
              selectedMonth = sortedMeses[0];
         }
 
@@ -359,15 +352,13 @@ document.addEventListener('DOMContentLoaded', function () {
             });
             monthTabs.appendChild(li);
         });
-        console.log("Meses cargados para", selectedYear, ". Mes seleccionado:", selectedMonth);
         cargarIndicadores();
     }
 
     function cargarIndicadores() {
         indicadorList.innerHTML = "";
         if (!selectedYear || !selectedMonth) {
-            console.warn("No se pueden cargar indicadores sin año o mes seleccionado.");
-             actualizarGrafico(); 
+             actualizarGrafico();
             return;
         }
 
@@ -380,20 +371,19 @@ document.addEventListener('DOMContentLoaded', function () {
             li.addEventListener("click", () => {
                 indicadorList.querySelectorAll("li").forEach(x => x.classList.remove("active"));
                 li.classList.add("active");
-                selectedIndicator = i; 
+                selectedIndicator = i;
                 actualizarGrafico();
                 if (historicalChartMainContainer.style("display") !== "none") {
-                    cerrarGraficoHistorico(); 
+                    cerrarGraficoHistorico();
                 }
             });
             indicadorList.appendChild(li);
         });
-        console.log("Indicadores cargados. Indicador seleccionado:", selectedIndicator);
         actualizarGrafico();
     }
 
-
     // --- FUNCIONES PARA GRÁFICO HISTÓRICO ---
+
     function getHistoricalData(unitName, indicatorIndex, allProdData) {
         const historicalValues = [];
         const availableYears = Object.keys(allProdData).sort((a,b) => parseInt(a) - parseInt(b));
@@ -401,31 +391,32 @@ document.addEventListener('DOMContentLoaded', function () {
         availableYears.forEach(year => {
             const monthsInYearData = allProdData[year];
             if (monthsInYearData) {
-                monthOrder.forEach(month => { 
-                    if (monthsInYearData[month]) {
-                        const unitDataArray = monthsInYearData[month];
+                monthOrder.forEach(monthName => {
+                    if (monthsInYearData[monthName]) {
+                        const unitDataArray = monthsInYearData[monthName];
                         const unitDataObject = unitDataArray.find(u => u.unidad === unitName);
                         if (unitDataObject && unitDataObject.indicador && unitDataObject.indicador[indicatorIndex] !== undefined) {
                             historicalValues.push({
-                                periodo: `${month.substring(0, 3)} ${year.slice(-2)}`, 
+                                periodoDisplay: `${monthName.substring(0, 3)} ${year.slice(-2)}`,
                                 valor: unitDataObject.indicador[indicatorIndex],
-                                originalIndex: historicalValues.length 
+                                originalYear: year,
+                                originalMonth: monthName,
+                                originalIndex: historicalValues.length
                             });
                         }
                     }
                 });
             }
         });
-        console.log("Datos históricos para", unitName, ":", historicalValues);
         return historicalValues;
     }
 
-    function mostrarGraficoHistorico(unitName) {
-        console.log(`Mostrando historial para ${unitName}, indicador idx: ${selectedIndicator}`);
+    // MODIFICACIÓN: Aceptar yearOfContext y monthOfContext
+    function mostrarGraficoHistorico(unitName, yearOfContext, monthOfContext) {
         currentHistoricalData = getHistoricalData(unitName, selectedIndicator, datosProductividad);
 
         if (currentHistoricalData.length === 0) {
-            alert(`No hay datos históricos disponibles para ${unitName} en el indicador "${etiquetasIndicadores[selectedIndicator]}".`);
+            alert(`No hay datos históricos para ${unitName} en "${etiquetasIndicadores[selectedIndicator]}".`);
             return;
         }
 
@@ -433,13 +424,40 @@ document.addEventListener('DOMContentLoaded', function () {
         historicalChartMainContainer.style("display", "block");
         historicalChartTitle.text(`Historial: ${etiquetasIndicadores[selectedIndicator]} - ${unitName}`);
         
-        const maxSliderValue = currentHistoricalData.length > 0 ? currentHistoricalData.length - 1 : 0;
-        timeSlider.node().min = 0; // Acceder al elemento DOM para setear min/max
-        timeSlider.node().max = maxSliderValue;
-        timeSlider.node().value = maxSliderValue; // Iniciar slider al final
+        // Encontrar el índice inicial basado en yearOfContext y monthOfContext
+        let initialIndex = currentHistoricalData.length - 1; // Por defecto al último si no se encuentra
+        const foundIndex = currentHistoricalData.findIndex(d => d.originalYear === yearOfContext && d.originalMonth === monthOfContext);
 
+        if (foundIndex !== -1) {
+            initialIndex = foundIndex;
+        } else {
+            // Si no se encuentra el mes exacto, podríamos buscar el más cercano o el último del año de contexto.
+            // Por ahora, si no se encuentra, se queda en el último punto de toda la serie histórica.
+            // Opcional: buscar el último punto del yearOfContext si monthOfContext no coincide.
+            const lastIndexOfYear = currentHistoricalData.map(d => d.originalYear).lastIndexOf(yearOfContext);
+            if(lastIndexOfYear !== -1) {
+                 // Esto es un poco más complejo porque necesitaríamos el último mes de ese año *en los datos*.
+                 // Simplificación: si el mes no coincide pero el año sí, buscamos el último punto de ese año.
+                 let tempIndex = -1;
+                 for(let i = currentHistoricalData.length -1; i >= 0; i--) {
+                     if(currentHistoricalData[i].originalYear === yearOfContext) {
+                         tempIndex = i;
+                         break;
+                     }
+                 }
+                 if(tempIndex !== -1) initialIndex = tempIndex;
+            }
+        }
+
+
+        if (timeSlider.node()){
+            timeSlider.node().min = 0;
+            timeSlider.node().max = currentHistoricalData.length > 0 ? currentHistoricalData.length - 1 : 0;
+            timeSlider.node().value = initialIndex; // Establecer el valor inicial del slider
+        }
+        
         dibujarGraficoHistoricoD3(currentHistoricalData);
-        actualizarPuntoDeslizanteYBotones(maxSliderValue); // Llamar a la nueva función
+        actualizarPuntoDeslizanteYBotones(initialIndex); // Actualizar al punto inicial
     }
 
     function dibujarGraficoHistoricoD3(hData) {
@@ -456,9 +474,9 @@ document.addEventListener('DOMContentLoaded', function () {
             .attr("transform", `translate(${hMargin.left},${hMargin.top})`);
 
         xHistoricalScale = d3.scalePoint()
-            .domain(hData.map(d => d.periodo))
+            .domain(hData.map(d => d.periodoDisplay))
             .range([0, hWidth])
-            .padding(0.5); // Ajustar padding si es necesario
+            .padding(0.5);
 
         const yMin = d3.min(hData, d => d.valor);
         const yMax = d3.max(hData, d => d.valor);
@@ -478,7 +496,7 @@ document.addEventListener('DOMContentLoaded', function () {
         historicalSvg.append("g").call(d3.axisLeft(yHistoricalScale));
 
         historicalLine = d3.line()
-            .x(d => xHistoricalScale(d.periodo))
+            .x(d => xHistoricalScale(d.periodoDisplay))
             .y(d => yHistoricalScale(d.valor))
             .defined(d => d.valor != null && !isNaN(d.valor))
             .curve(d3.curveMonotoneX);
@@ -489,49 +507,72 @@ document.addEventListener('DOMContentLoaded', function () {
         historicalSvg.selectAll(".hist-data-point")
             .data(hData.filter(d => d.valor != null && !isNaN(d.valor)))
             .enter().append("circle").attr("class", "hist-data-point")
-            .attr("cx", d => xHistoricalScale(d.periodo))
+            .attr("cx", d => xHistoricalScale(d.periodoDisplay))
             .attr("cy", d => yHistoricalScale(d.valor))
-            .attr("r", 3.5).attr("fill", "#007bff").attr("stroke", "#fff").attr("stroke-width", 1);
+            .attr("r", 3.5)
+            .attr("fill", d => {
+                const pointConfig = configuracionIndicadores[d.originalYear]?.[d.originalMonth]?.[selectedIndicator] || {};
+                return calcularColor(d.valor, pointConfig, selectedIndicator);
+            })
+            .attr("stroke", "#fff")
+            .attr("stroke-width", 1);
 
         slidingDot = historicalSvg.append("circle").attr("class", "sliding-dot")
-            .attr("r", 6).attr("fill", "#e74c3c").attr("stroke", "#fff").attr("stroke-width", 2).style("opacity", 0);
+            .attr("r", 7)
+            .attr("stroke", "#333")
+            .attr("stroke-width", 2)
+            .style("opacity", 0);
     }
 
-    // MODIFICADA: Actualiza punto, etiqueta del slider Y ESTADO DE BOTONES
     function actualizarPuntoDeslizanteYBotones(index) {
         if (!currentHistoricalData || currentHistoricalData.length === 0) {
             sliderValueLabel.text("N/A");
             if(slidingDot) slidingDot.style("opacity", 0);
-            prevButton.attr("disabled", true); // Usar .attr para elementos D3 o .property para inputs DOM
-            nextButton.attr("disabled", true);
+            prevButton.property("disabled", true);
+            nextButton.property("disabled", true);
             return;
         }
 
-        // Validar índice
         index = Math.max(0, Math.min(index, currentHistoricalData.length - 1));
-        timeSlider.node().value = index; // Sincronizar el valor del input range
+        if (timeSlider.node()) timeSlider.node().value = index;
 
         const dataPoint = currentHistoricalData[index];
-        const numDecimales = configuracionIndicadores[selectedYear]?.[selectedMonth]?.[selectedIndicator]?.decimales ?? 1;
+        // Asegurarse que dataPoint existe antes de intentar acceder a sus propiedades
+        if (!dataPoint) {
+            if(slidingDot) slidingDot.style("opacity", 0);
+            sliderValueLabel.text("Error: dato no encontrado");
+            prevButton.property("disabled", true);
+            nextButton.property("disabled", true);
+            return;
+        }
 
-        if (dataPoint && dataPoint.valor !== null && !isNaN(dataPoint.valor)) {
-            const cx = xHistoricalScale(dataPoint.periodo);
+        const numDecimales = configuracionIndicadores[dataPoint.originalYear]?.[dataPoint.originalMonth]?.[selectedIndicator]?.decimales ?? 1;
+
+        if (dataPoint.valor !== null && !isNaN(dataPoint.valor) && xHistoricalScale && yHistoricalScale && slidingDot) {
+            const cx = xHistoricalScale(dataPoint.periodoDisplay);
             const cy = yHistoricalScale(dataPoint.valor);
+
+            const pointConfig = configuracionIndicadores[dataPoint.originalYear]?.[dataPoint.originalMonth]?.[selectedIndicator] || {};
+            const dotColor = calcularColor(dataPoint.valor, pointConfig, selectedIndicator);
+
             if (cx !== undefined && cy !== undefined && !isNaN(cx) && !isNaN(cy)) {
-                slidingDot.attr("cx", cx).attr("cy", cy).style("opacity", 1);
-                sliderValueLabel.text(`${dataPoint.periodo}: ${dataPoint.valor.toFixed(numDecimales)}`);
+                slidingDot
+                    .attr("cx", cx)
+                    .attr("cy", cy)
+                    .attr("fill", dotColor)
+                    .style("opacity", 1);
+                sliderValueLabel.text(`${dataPoint.periodoDisplay}: ${dataPoint.valor.toFixed(numDecimales)}`);
             } else {
                 slidingDot.style("opacity", 0);
                 sliderValueLabel.text("Error pos.");
             }
         } else {
-            slidingDot.style("opacity", 0);
-            sliderValueLabel.text(dataPoint ? `${dataPoint.periodo}: N/D` : "N/A");
+            if(slidingDot) slidingDot.style("opacity", 0);
+            sliderValueLabel.text(dataPoint ? `${dataPoint.periodoDisplay}: N/D` : "N/A");
         }
 
-        // Actualizar estado de los botones
-        prevButton.attr("disabled", index === 0 ? true : null);
-        nextButton.attr("disabled", index === currentHistoricalData.length - 1 ? true : null);
+        prevButton.property("disabled", index === 0);
+        nextButton.property("disabled", index === (currentHistoricalData.length - 1));
     }
 
     function cerrarGraficoHistorico() {
@@ -541,28 +582,24 @@ document.addEventListener('DOMContentLoaded', function () {
         currentHistoricalData = [];
     }
 
-    // --- EVENT LISTENERS ---
     timeSlider.on("input", function() {
-        actualizarPuntoDeslizanteYBotones(+this.value); // Llamar a la nueva función
+        actualizarPuntoDeslizanteYBotones(+this.value);
     });
-
     closeHistoricalChartButton.on("click", cerrarGraficoHistorico);
-
     prevButton.on("click", function() {
-        let currentIndex = +timeSlider.node().value;
+        let currentIndex = timeSlider.node() ? +timeSlider.node().value : 0;
         if (currentIndex > 0) {
             actualizarPuntoDeslizanteYBotones(currentIndex - 1);
         }
     });
-
     nextButton.on("click", function() {
-        let currentIndex = +timeSlider.node().value;
-        if (currentIndex < currentHistoricalData.length - 1) {
+        let currentIndex = timeSlider.node() ? +timeSlider.node().value : 0;
+        let maxIndex = currentHistoricalData.length > 0 ? currentHistoricalData.length - 1 : 0;
+        if (currentIndex < maxIndex) {
             actualizarPuntoDeslizanteYBotones(currentIndex + 1);
         }
     });
 
-    // Inicialización
     initSVG();
     cargarAnos();
 });
