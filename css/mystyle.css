@@ -546,7 +546,7 @@ nav.tabs-months {
 .visualization-title-container {
   text-align: center;
   margin-top: 25px;     /* Buen margen superior */
-  margin-bottom: 30px;  /* Buen margen inferior */
+  margin-bottom: 15px;  /* Buen margen inferior */
 }
 
 #coberturasVisualizationTitle {
@@ -563,6 +563,160 @@ nav.tabs-months {
 #coberturasVisualizationTitle::after { /* Asegura que no haya subrayado de estilos previos */
   content: none; 
 }
+
+        /* Estilos para el interruptor de modo (toggle switch) */
+        .mode-selector-wrapper { /* Nuevo contenedor para alinear el texto y el switch */
+            display: flex;
+            align-items: center;
+            justify-content: center; /* Centra todo el bloque del selector */
+            margin-bottom: 20px;
+            padding: 8px 12px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            gap: 8px;
+        }
+
+        .mode-selector-wrapper .main-label { /* "Visualizar por:" */
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.95em;
+            margin-right: 10px;
+        }
+        
+        .mode-selector-wrapper .mode-text { /* "Unidad Médica" o "Grupo Demográfico" */
+            font-size: 0.9em;
+            color: #555;
+            cursor: default; /* O pointer si se quiere que sean clickables para cambiar modo */
+            transition: font-weight 0.2s, color 0.2s;
+        }
+
+        .mode-selector-wrapper .mode-text.active-mode-label {
+            font-weight: bold;
+            color: #18bc9c; /* Color de acento IMSS */
+        }
+
+        /* Estilos para el interruptor (más pequeño) */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px; /* Más pequeño */
+            height: 20px; /* Más pequeño */
+            vertical-align: middle;
+            margin: 0 5px; /* Pequeño margen alrededor del switch */
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            -webkit-transition: .4s;
+            transition: .4s;
+            border-radius: 20px; /* Ajustado al nuevo tamaño */
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px; /* Más pequeño */
+            width: 14px;  /* Más pequeño */
+            left: 3px;    /* Ajustado */
+            bottom: 3px;  /* Ajustado */
+            background-color: white;
+            -webkit-transition: .4s;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #18bc9c; /* Color activo IMSS */
+        }
+
+        input:focus + .slider {
+            box-shadow: 0 0 1px #18bc9c;
+        }
+
+        input:checked + .slider:before {
+            -webkit-transform: translateX(20px); /* Ajustado */
+            -ms-transform: translateX(20px);
+            transform: translateX(20px);
+        }
+        /* Fin de estilos del interruptor */
+
+        .hidden-filter {
+            display: none !important;
+        }
+
+        #visualizationMasterContainer { /* Nuevo contenedor para gráficos y leyenda */
+            display: flex;
+            flex-direction: row;
+            gap: 20px; /* Espacio entre la cuadrícula principal y la leyenda */
+        }
+
+        #chartsArea { /* Contenedor para #delegacionalChartContainer y #cardsGrid */
+            flex-grow: 1; /* Ocupa el espacio disponible */
+        }
+
+
+        #delegacionalChartContainer {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .card.delegacional-card {
+            border: 2px solid #18bc9c;
+            /* El tamaño se controlará en JS, pero el scale puede ser relativo */
+            transform: scale(0.95) !important; /* Ligeramente más grande que otras, si otras tienen scale */
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            margin: 0 auto;
+        }
+         .card.delegacional-card .card-title h3 {
+            font-size: 1.15em; /* Un poco más grande */
+            color: #18bc9c;
+        }
+        
+        #radarLegendContainer {
+            width: 280px; /* Ancho fijo para la leyenda */
+            flex-shrink: 0; /* Evita que se encoja */
+            background-color: #fdfdfd;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid #e0e0e0;
+            align-self: flex-start; /* Para que no se estire verticalmente */
+            max-height: calc(100vh - 200px); /* Altura máxima, ajustar según necesidad */
+            overflow-y: auto; /* Scroll si el contenido es muy largo */
+        }
+        #radarLegendContainer h4 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 1em;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 8px;
+            text-align: center;
+        }
+        #radarLegendContainer ul {
+            list-style: none;
+            padding-left: 0;
+            font-family: "Montserrat", sans-serif;
+        }
+        #radarLegendContainer ul li {
+            font-size: 0.8em;
+            margin-bottom: 6px;
+            line-height: 1.4;
+            color: #333;
+        }
 
 
 /* ============== RESPONSIVE ============== */
