@@ -21,7 +21,7 @@ html {
   background-color: #f9f9f9; /* Color de fondo general */
   color: #2b2b2b; /* Color de texto principal */
   scroll-behavior: smooth; /* Desplazamiento suave para anclas internas */
-  padding-top: 63px; 
+  padding-top: 63px;
   font-size: 14px; /* Tamaño de fuente base para la aplicación */
 }
 
@@ -289,26 +289,43 @@ aside.sidebar::-webkit-scrollbar-thumb {
   font-size: 0.85em;
   color: #555;
 }
+/* Refinamiento para .promedio - Detalles Ajustados */
 .promedio {
   text-align: center;
-  margin-top: 15px; /* Aumentamos el margen superior para mejor separación del gráfico radar */
-  padding: 10px; /* Añadimos padding interno */
-  background-color: #f8f9fa; /* Un fondo muy sutil para diferenciarlo ligeramente de la tarjeta */
-  border-radius: 6px; /* Bordes redondeados, consistentes con otros elementos */
-  font-weight: bold;
-  font-size: 0.9em; /* Tamaño de fuente base para la etiqueta "Cobertura:" */
-  color: #495057; /* Un color de texto un poco más suave para la etiqueta */
-  border-top: 1px solid #dee2e6; /* Un borde superior sutil para separarlo del gráfico */
-  line-height: 1.5; /* Mejoramos la altura de línea para el texto */
+  margin-top: 15px;        
+  padding-top: 12px;         /* Un poco más de espacio entre la línea y el texto */
+  padding-bottom: 10px;       /* Un poco más de espacio debajo del texto */
+  background-color: transparent; 
+  color: #75828F;            /* Etiqueta "Cobertura:": Un gris ligeramente más oscuro y legible que #bdc3c7 */
+  font-size: 0.88em;          /* Ajuste fino al tamaño de la etiqueta si es necesario */
+  line-height: 1.5;   
+  font-weight: bolder;        
+  
+  /* Línea superior: Un gris un poco más visible para mejor definición */
+  border-top: 1px solid #ced4da; 
+  /* OPCIÓN ALTERNATIVA para la línea (más "juvenil" y temática): */
+  /* border-top: 2px solid #18bc9c; */ /* Línea con el color de acento principal y más gruesa */
+  
+  box-shadow: none;
+  border-radius: 0; 
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
 }
 
 .promedio strong {
-  color: #18bc9c; /* Usamos uno de los colores temáticos (#18bc9c) para el valor del promedio */
-  font-size: 1.2em; /* Hacemos el valor del promedio un poco más grande y destacado */
-  font-weight: 700; /* Aseguramos que el valor sea bien legible y destacado */
-  margin-left: 6px; /* Un pequeño espacio entre la etiqueta "Cobertura:" y el valor */
+  color: #18bc9c;            
+  font-size: 1.3em;           /* Mantenemos este tamaño que parece funcionar bien */
+  font-weight: 700;           
+  margin-left: 6px;           
 }
 
+.promedio strong {
+  color: #18bc9c; /* Color para el valor del porcentaje (como lo tenías) */
+  font-size: 1.3em; /* Tamaño para el valor (como lo tenías) */
+  font-weight: 700; /* Peso para el valor (como lo tenías) */
+  margin-left: 6px; /* Margen izquierdo para el valor (como lo tenías) */
+}
 .card_prin {
   background-color: #34495e;
   color: white;
@@ -362,47 +379,67 @@ select {
 }
 
 #detalleInfo {
-  background-color: #2c3e50ee;
-  color: white;
+  background-color: #2c3e50ee; /* Fondo oscuro semi-transparente */
+  color: white;                 /* Color de texto general para el tooltip */
   padding: 15px;
   border-radius: 8px;
-  position: absolute;
-  bottom: 15px;
-  left: 220px;
-  width: 280px;
-  display: none;
-  z-index: 999;
-  font-size: 0.8em;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+  position: absolute;           /* Posicionado por JavaScript (left, top) */
+  display: none;              /* Se muestra vía JavaScript */
+  z-index: 999;               /* Asegura que esté por encima de otros elementos */
+  font-size: 0.8em;           /* Tamaño de fuente base para el contenido del tooltip */
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.25); /* Sombra para darle profundidad */
+
+  /* --- Ajustes de Ancho para Adaptabilidad y Estabilidad --- */
+  width: auto;                /* Permite que el ancho se ajuste al contenido */
+  min-width: 200px;           /* Ancho mínimo para mantener la forma */
+  max-width: 330px;           /* Ancho máximo para evitar que sea demasiado extenso */
+
+  /* --- Ajustes de Altura Opcionales (para escritorio, si el contenido es muy largo) --- */
+  /* Si el tooltip se vuelve demasiado alto en algunos casos, puedes descomentar estas líneas: */
+  /* max-height: 75vh; */    /* Límite de altura (ej. 75% de la altura de la ventana) */
+  /* overflow-y: auto; */   /* Añade scroll vertical si el contenido excede max-height */
+  
+  /* Asegura que las palabras largas se corten y no rompan el layout */
+  word-wrap: break-word;      /* Para navegadores más antiguos */
+  overflow-wrap: break-word;  /* Estándar actual */
 }
+
 #detalleInfo h1#tituloDetalle {
   margin-top: 0;
-  margin-bottom: 8px;
-  font-size: 1.1em;
-  border-bottom: 1px solid #4f657d;
-  padding-bottom: 5px;
-  color: #fff;
+  margin-bottom: 10px;      /* Margen inferior después del título */
+  font-size: 1.1em;         /* Tamaño del título */
+  border-bottom: 1px solid #4f657d; /* Línea divisoria sutil debajo del título */
+  padding-bottom: 8px;      /* Espacio entre el texto del título y su borde inferior */
+  color: #ffffff;           /* Título en blanco brillante */
 }
+
 #detalleInfo p#textoDetalle ul {
   list-style: none;
   padding: 0;
   margin: 0;
 }
+
 #detalleInfo p#textoDetalle li {
-  margin-bottom: 4px;
-  line-height: 1.4;
+  margin-bottom: 6px;       /* Espacio entre los ítems de la lista */
+  line-height: 1.45;        /* Interlineado para mejor lectura de los ítems */
 }
-#detalleInfo .grupo-edad {
+
+/* Estilos para elementos específicos dentro del tooltip (conservados de tu bloque original) */
+#detalleInfo .grupo-edad { /* Si usas esta clase dentro del tooltip */
   font-weight: bold;
   display: block;
   margin-bottom: 8px;
-  font-size: 1em;
+  font-size: 1em; /* Relativo al font-size de #detalleInfo (0.8em base) */
 }
-#detalleInfo .bullet {
+
+#detalleInfo .bullet { /* Para los bullets en la lista de detalles */
   margin-right: 5px;
+  /* El color del bullet se aplica inline desde JS, así que no es necesario aquí */
 }
-.valor_detalle {
-  color: #f1c40f;
+
+/* Estilo para el valor específico del detalle (conservado de tu bloque original) */
+.valor_detalle { /* Esta clase se usa en el span que envuelve el valor y el % */
+  color: #f1c40f; /* Color amarillo/dorado para destacar el valor */
   font-weight: bold;
 }
 
@@ -504,6 +541,29 @@ nav.tabs-months {
   font-weight: 600;
   border-color: #18bc9c;
 }
+
+/* Alternativa 3: Minimalista Moderno (Énfasis en Tipografía) */
+.visualization-title-container {
+  text-align: center;
+  margin-top: 25px;     /* Buen margen superior */
+  margin-bottom: 30px;  /* Buen margen inferior */
+}
+
+#coberturasVisualizationTitle {
+  font-size: 1em;         /* Tamaño de fuente más grande al no tener otros adornos */
+  color: #34495e;            /* Un color oscuro, ligeramente más suave que #2c3e50 */
+  font-weight: 700;         /* Más peso para darle impacto */
+  letter-spacing: 1px;      /* Espaciado entre letras para un look moderno y aireado */
+  text-transform: none;     /* O prueba 'uppercase' para un estilo gráfico diferente */
+  padding-bottom: 0;        /* Sin padding inferior ya que no hay subrayado */
+  position: relative;       /* Aunque no se use ::after, buena práctica mantenerlo por si acaso */
+  display: inline-block;
+}
+
+#coberturasVisualizationTitle::after { /* Asegura que no haya subrayado de estilos previos */
+  content: none; 
+}
+
 
 /* ============== RESPONSIVE ============== */
 @media (max-width: 768px) {

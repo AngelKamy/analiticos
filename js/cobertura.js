@@ -3,6 +3,7 @@ import { datos, detalles } from './JSONdatos.js';
 document.addEventListener('DOMContentLoaded', function () {
     // Contenedores de las pestañas
     const yearTabsContainer = document.getElementById('yearTabsCobertura');
+    const coberturasVizTitleElement = document.getElementById('coberturasVisualizationTitle');
     const monthTabsContainer = document.getElementById('monthTabsCobertura');
     const unitTabsContainer = document.getElementById('unitTabsCobertura');
     const ageGroupTabsContainer = document.getElementById('ageGroupTabsCobertura');
@@ -195,6 +196,31 @@ document.addEventListener('DOMContentLoaded', function () {
     function actualizarGraficos() {
         d3.select(cardsGrid).selectAll('.card').remove();
 
+        if (coberturasVizTitleElement) {
+            if (selectedYear && selectedMonth && selectedUnit) {
+                let titleText = `Coberturas PREVENIMSS para ${selectedUnit}`;
+
+                if (selectedAgeGroup) {
+                    // Formatear el nombre del grupo de edad para mostrarlo (ej. "Adulto Mayor" en lugar de "AdultoMayor")
+                    const displayAgeGroup = selectedAgeGroup.replace(/([A-Z](?=[a-z]))/g, ' $1').trim();
+
+                    if (selectedAgeGroup === 'Todos los grupos') {
+                        titleText += " - Resumen General por Grupos";
+                    } else {
+                        // Para "Toda la Unidad" o grupos específicos como "Niño", "Adolescente"
+                        titleText += ` - ${displayAgeGroup}`;
+                    }
+                }
+
+                titleText += ` (${selectedMonth} ${selectedYear})`;
+                coberturasVizTitleElement.textContent = titleText;
+            } else {
+                // Texto por defecto o mientras no se completan los filtros
+                coberturasVizTitleElement.textContent = 'Coberturas PREVENIMSS';
+            }
+        }
+
+
         if (!selectedYear || !selectedMonth || !selectedUnit || !selectedAgeGroup) {
             cardsGrid.innerHTML = '<p class="no-data-message" style="text-align:center; padding: 20px;">Por favor, complete todas las selecciones de filtros para mostrar los datos.</p>';
             return;
@@ -251,7 +277,7 @@ document.addEventListener('DOMContentLoaded', function () {
             .append('div')
             .attr('class', 'card')
             .style('width', `${width + 20}px`)
-            .style('height', `${height + 70}px`)
+            .style('height', `${height + 120}px`) // Esto haría la tarjeta de 380px de alto
             .on('mouseenter', (event) => mostrarDetalles(event, grupoEdad, datosGrupo, unidadMedica, mes, ano))
             .on('mouseleave', () => tarjetaDetalleInfo.style.display = 'none');
 
@@ -332,6 +358,38 @@ document.addEventListener('DOMContentLoaded', function () {
             .transition()
             .delay(800)
             .style("opacity", 1);
+        // NUEVO: Añadir etiquetas de valor para cada punto del radar
+        svg.selectAll(".valor-punto-etiqueta")
+            .data(datosGrupo.valores)
+            .enter().append("text")
+            .attr("class", "valor-punto-etiqueta")
+            .attr("x", function (d, i) {
+                const offset = 12; // Desplazamiento hacia afuera del punto. Ajusta según sea necesario.
+                return Math.sin(anguloSlice * i) * (escala(d) + offset);
+            })
+            .attr("y", function (d, i) {
+                const offset = 12; // Desplazamiento hacia afuera del punto.
+                // Pequeño ajuste vertical para mejorar el centrado visual del texto.
+                // El valor '3' puede variar según la fuente y tamaño.
+                return -Math.cos(anguloSlice * i) * (escala(d) + offset) + 3;
+            })
+            .text(function (d) {
+                return d.toFixed(1); // Muestra el valor con un decimal. Ejemplo: 78.9
+            })
+            .style("font-size", "12px") // Tamaño de fuente pequeño para no saturar.
+            .style("font-family", "Montserrat, sans-serif") // Mantener consistencia de fuente.
+            .style("fill", function () {
+                // Usar un color más oscuro que el del polígono del radar para buena legibilidad.
+                const colorBase = coloresPorGrupoEdad[grupoEdad] || '#333333';
+                return d3.color(colorBase).darker(0.75);
+            })
+            .style("text-anchor", "middle") // Centrar el texto horizontalmente en su coordenada 'x'.
+            .style("dominant-baseline", "middle") // Centrar el texto verticalmente en su coordenada 'y'.
+            .style("pointer-events", "none") // Para que el texto no interfiera con eventos del mouse en los puntos.
+            .style("opacity", 0) // Iniciar oculto para la transición.
+            .transition()
+            .delay(900) // Aparecer un poco después de que los puntos se hayan dibujado.
+            .style("opacity", 1); // Mostrar gradualmente.
 
         svg.selectAll(".label-eje")
             .data(datosGrupo.labels)
@@ -368,7 +426,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const promedio = calcularPromedio(datosGrupo.valores);
         card.append("div")
             .attr("class", "promedio")
-            .html(`Cobertura: <strong>${promedio}%</strong>`);
+            .html(`<span class="promedio-label">Cobertura</span><strong>${promedio}%</strong>`);
     }
 
     // --- TOOLTIP (Mostrar Detalles) ---
@@ -376,18 +434,37 @@ document.addEventListener('DOMContentLoaded', function () {
         const detallesGrupo = detalles[grupoEdad] || [];
         let html = "";
 
+        // Dentro de la función mostrarDetalles:
         if (grupoEdad === 'Toda la Unidad') {
-            html = datosGrupo.labels.map((labelGrupo, i) => {
-                const valorPromedioGrupo = datosGrupo.valores[i]?.toFixed(1) || 'N/A';
+            // const detallesTodaLaUnidad = detalles[grupoEdad] || []; // Ya tienes detallesGrupo que es igual
+            html = datosGrupo.valores.map((valor, i) => { // Iteramos sobre los valores, usando el índice 'i'
+                // Obtenemos la descripción correcta del objeto 'detalles'
+                const descripcionItem = detalles[grupoEdad] ? (detalles[grupoEdad][i] || `Dato ${i + 1}`) : `Dato ${i + 1}`;
+
+                // Extraemos el nombre del grupo demográfico real de la descripción para el color del bullet
+                // Ejemplo: de "1. Niño", extraemos "Niño"
+                let nombreGrupoParaColor = '';
+                const partesDescripcion = descripcionItem.split('. ');
+                if (partesDescripcion.length > 1) {
+                    nombreGrupoParaColor = partesDescripcion[1].trim();
+                    // Asegurarse de que "Adulto Mayor" se maneje como una sola clave si así está en coloresPorGrupoEdad
+                    if (nombreGrupoParaColor.toLowerCase() === 'adulto mayor') {
+                        nombreGrupoParaColor = 'Adulto Mayor';
+                    }
+                }
+
+                const valorFormateado = valor?.toFixed(1) || 'N/A';
+
                 return `<li>
-                    <span class="bullet" style="color:${coloresPorGrupoEdad[labelGrupo] || '#7f8c8d'}">●</span>
-                    <strong>${labelGrupo.replace(/([A-Z])/g, ' $1').trim()}:</strong> 
-                    <span class="valor_detalle">${valorPromedioGrupo}%</span>
+                    <span class="bullet" style="color:${coloresPorGrupoEdad[nombreGrupoParaColor] || '#7f8c8d'}">●</span>
+                    <strong>${descripcionItem}:</strong> 
+                    <span class="valor_detalle">${valorFormateado}%</span>
                 </li>`;
             }).join('');
         } else {
+            // El código para los otros grupos de edad permanece igual
             html = datosGrupo.labels.map((labelAccion, i) => {
-                const descripcionAccion = detallesGrupo[i] || labelAccion;
+                const descripcionAccion = detallesGrupo[i] || labelAccion; // detallesGrupo es detalles[grupoEdad]
                 return `<li>
                     <span class="bullet" style="color:${coloresPorGrupoEdad[grupoEdad] || '#7f8c8d'}">●</span>
                     <strong>${descripcionAccion}:</strong> 
