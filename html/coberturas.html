@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,8 +7,8 @@
     <link rel="icon" href="https://puntomedio.mx/wp-content/uploads/2019/12/IMSS-logo.png" />
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <link rel="stylesheet" href="../css/mystyle.css" />
-</head>
 
+</head>
 <body>
     <nav>
         <div class="encabezado">
@@ -40,19 +39,31 @@
     </nav>
 
     <div class="container_page">
-        <nav class="tabs">
+        <div class="mode-selector-wrapper">
+            <span class="main-label">Visualizar por:</span>
+            <span class="mode-text active-mode-label" id="modeLabelUnidad">Unidad Médica</span>
+            <label class="switch">
+                <input type="checkbox" id="visualizationModeToggle">
+                <span class="slider"></span>
+            </label>
+            <span class="mode-text" id="modeLabelGrupo">Grupo Demográfico</span>
+        </div>
+
+        <nav class="tabs" id="yearTabsContainer">
             <h3 class="tab-title">Año:</h3>
             <ul id="yearTabsCobertura" class="tab-list"></ul>
         </nav>
-        <nav class="tabs-months">
+        <nav class="tabs-months" id="monthTabsContainerNav">
             <h3 class="tab-title">Mes:</h3>
             <ul id="monthTabsCobertura" class="tab-list"></ul>
         </nav>
-        <nav class="tabs">
+        
+        <nav class="tabs" id="unitTabsFilterContainer">
             <h3 class="tab-title">Unidad Médica:</h3>
             <ul id="unitTabsCobertura" class="tab-list tab-list-scrollable"></ul>
         </nav>
-        <nav class="tabs-months">
+        
+        <nav class="tabs-months" id="ageGroupTabsContainerNav">
             <h3 class="tab-title">Grupo de Edad:</h3>
             <ul id="ageGroupTabsCobertura" class="tab-list tab-list-scrollable"></ul>
         </nav>
@@ -60,17 +71,23 @@
         <div class="visualization-title-container">
             <h2 id="coberturasVisualizationTitle"></h2>
         </div>
-        <div class="grid_container">
-            <div class="cards_grid" id="cardsGrid"></div>
-            <div id="detalleInfo" class="detalle-info" style="display: none;">
-                <h1 id="tituloDetalle"></h1>
-                <p id="textoDetalle"></p>
+        
+        <div id="visualizationMasterContainer">
+            <div id="chartsArea">
+                <div class="cards_grid" id="cardsGrid">
+                    </div>
             </div>
+            <div id="radarLegendContainer">
+                 </div>
+        </div>
+
+        <div id="detalleInfo" class="detalle-info" style="display: none;">
+            <h1 id="tituloDetalle"></h1>
+            <p id="textoDetalle"></p>
         </div>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.7.0/pptxgen.bundle.min.js"></script>
     <script type="module" src="../js/cobertura.js"></script>
 </body>
-
 </html>

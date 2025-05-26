@@ -1,526 +1,451 @@
 import { datos, detalles } from './JSONdatos.js';
 
 document.addEventListener('DOMContentLoaded', function () {
-    // Contenedores de las pestañas
-    const yearTabsContainer = document.getElementById('yearTabsCobertura');
-    const coberturasVizTitleElement = document.getElementById('coberturasVisualizationTitle');
-    const monthTabsContainer = document.getElementById('monthTabsCobertura');
-    const unitTabsContainer = document.getElementById('unitTabsCobertura');
-    const ageGroupTabsContainer = document.getElementById('ageGroupTabsCobertura');
+    const yearTabsContainerElement = document.getElementById('yearTabsCobertura');
+    const monthTabsContainerElement = document.getElementById('monthTabsCobertura');
+    const unitTabsContainerElement = document.getElementById('unitTabsCobertura');
+    const ageGroupTabsContainerElement = document.getElementById('ageGroupTabsCobertura');
 
-    // Elementos para gráficos y detalles
+    const unitTabsFilterContainer = document.getElementById('unitTabsFilterContainer');
+    const coberturasVizTitleElement = document.getElementById('coberturasVisualizationTitle');
     const cardsGrid = document.getElementById('cardsGrid');
+    // const delegacionalChartContainer = document.getElementById('delegacionalChartContainer'); // Ya no se usa
     const tarjetaDetalleInfo = document.getElementById('detalleInfo');
     const textoDetalle = document.getElementById('textoDetalle');
+    const radarLegendContainer = document.getElementById('radarLegendContainer');
 
-    // Almacenamiento de selecciones actuales
+    const visualizationModeToggle = document.getElementById('visualizationModeToggle');
+    const modeLabelUnidad = document.getElementById('modeLabelUnidad');
+    const modeLabelGrupo = document.getElementById('modeLabelGrupo');
+
     let selectedYear, selectedMonth, selectedUnit, selectedAgeGroup;
+    let currentVisualizationMode = 'porUnidad'; 
 
     const coloresPorGrupoEdad = {
-        'Niño': '#239B56',
-        'Adolescente': '#1F618D',
-        'Mujer': '#C0392B',
-        'Hombre': '#566573',
-        'Adulto Mayor': '#F39C12',
-        'Toda la Unidad': '#FF00B4', // Color para el radar consolidado
-        'Todos los grupos': '#7f8c8d' // Un color neutro para la pestaña en sí
+        'Niño': '#2ECC71', 'Adolescente': '#3498DB', 'Mujer': '#E74C3C',
+        'Hombre': '#5D6D7E', 'Adulto Mayor': '#F39C12', 'Toda la Unidad': '#9B59B6',
+        'Todos los grupos': '#7F8C8D'
     };
-
     const monthOrder = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
-    // --- FUNCIONES PARA CARGAR PESTAÑAS ---
+    visualizationModeToggle.addEventListener('change', function() {
+        currentVisualizationMode = this.checked ? 'porGrupo' : 'porUnidad';
+        if (this.checked) {
+            modeLabelUnidad.classList.remove('active-mode-label');
+            modeLabelGrupo.classList.add('active-mode-label');
+        } else {
+            modeLabelUnidad.classList.add('active-mode-label');
+            modeLabelGrupo.classList.remove('active-mode-label');
+        }
+        actualizarVisibilidadFiltros();
+        selectedYear = null; selectedMonth = null; selectedUnit = null; selectedAgeGroup = null;
+        cargarAnosTabs();
+    });
+
+    function actualizarVisibilidadFiltros() {
+        unitTabsFilterContainer.classList.toggle('hidden-filter', currentVisualizationMode === 'porGrupo');
+    }
+
+    function limpiarVisualizacionesYTabsInferiores(nivelActivador) {
+        limpiarVisualizaciones();
+        if (nivelActivador === 'ano') {
+            monthTabsContainerElement.innerHTML = '';
+            unitTabsContainerElement.innerHTML = '';
+            ageGroupTabsContainerElement.innerHTML = '';
+        } else if (nivelActivador === 'mes') {
+            if (currentVisualizationMode === 'porUnidad') unitTabsContainerElement.innerHTML = '';
+            ageGroupTabsContainerElement.innerHTML = '';
+        } else if (nivelActivador === 'unidad' && currentVisualizationMode === 'porUnidad') {
+            ageGroupTabsContainerElement.innerHTML = '';
+        }
+    }
+    
+    function limpiarVisualizaciones() {
+        cardsGrid.innerHTML = '';
+        // delegacionalChartContainer.innerHTML = ''; // Ya no es un contenedor separado
+        if (radarLegendContainer) radarLegendContainer.innerHTML = ''; radarLegendContainer.style.display = 'none';
+        if (tarjetaDetalleInfo) tarjetaDetalleInfo.style.display = 'none';
+    }
+
     function cargarAnosTabs() {
-        yearTabsContainer.innerHTML = '';
+        yearTabsContainerElement.innerHTML = '';
+        limpiarVisualizacionesYTabsInferiores('ano');
         const anos = Object.keys(datos).sort((a, b) => parseInt(b) - parseInt(a));
-
         if (anos.length > 0) {
-            selectedYear = selectedYear || anos[0];
-
+            const prevSelectedYear = selectedYear;
+            selectedYear = prevSelectedYear && anos.includes(prevSelectedYear) ? prevSelectedYear : anos[0];
             anos.forEach(ano => {
                 const li = document.createElement('li');
-                li.textContent = ano;
-                li.dataset.year = ano;
-                if (ano === selectedYear) {
-                    li.classList.add('active');
-                }
+                li.textContent = ano; li.dataset.year = ano;
+                if (ano === selectedYear) li.classList.add('active');
                 li.addEventListener('click', function () {
-                    yearTabsContainer.querySelector('.active')?.classList.remove('active');
-                    this.classList.add('active');
-                    selectedYear = this.dataset.year;
-                    selectedMonth = null;
-                    selectedUnit = null;
-                    selectedAgeGroup = null;
+                    yearTabsContainerElement.querySelector('.active')?.classList.remove('active'); this.classList.add('active');
+                    selectedYear = this.dataset.year; selectedMonth = null; selectedUnit = null; selectedAgeGroup = null;
                     cargarMesesTabs();
                 });
-                yearTabsContainer.appendChild(li);
+                yearTabsContainerElement.appendChild(li);
             });
             cargarMesesTabs();
-        }
+        } else { actualizarGraficos(); }
     }
-
+    
     function cargarMesesTabs() {
-        monthTabsContainer.innerHTML = '';
-        unitTabsContainer.innerHTML = '';
-        ageGroupTabsContainer.innerHTML = '';
-        cardsGrid.innerHTML = '';
-
-        if (!selectedYear || !datos[selectedYear]) {
-            selectedMonth = null;
-            selectedUnit = null;
-            selectedAgeGroup = null;
-            actualizarGraficos();
-            return;
-        }
-
+        monthTabsContainerElement.innerHTML = '';
+        limpiarVisualizacionesYTabsInferiores('mes');
+        if (!selectedYear || !datos[selectedYear]) { actualizarGraficos(); return; }
         const meses = Object.keys(datos[selectedYear]).sort((a, b) => monthOrder.indexOf(a) - monthOrder.indexOf(b));
-
         if (meses.length > 0) {
-            selectedMonth = selectedMonth && datos[selectedYear][selectedMonth] ? selectedMonth : meses[0];
-
+            const prevSelectedMonth = selectedMonth;
+            selectedMonth = prevSelectedMonth && meses.includes(prevSelectedMonth) ? prevSelectedMonth : meses[0];
             meses.forEach(mes => {
                 const li = document.createElement('li');
-                li.textContent = mes;
-                li.dataset.month = mes;
-                if (mes === selectedMonth) {
-                    li.classList.add('active');
-                }
+                li.textContent = mes; li.dataset.month = mes;
+                if (mes === selectedMonth) li.classList.add('active');
                 li.addEventListener('click', function () {
-                    monthTabsContainer.querySelector('.active')?.classList.remove('active');
-                    this.classList.add('active');
-                    selectedMonth = this.dataset.month;
-                    selectedUnit = null;
-                    selectedAgeGroup = null;
-                    cargarUnidadesTabs();
+                    monthTabsContainerElement.querySelector('.active')?.classList.remove('active'); this.classList.add('active');
+                    selectedMonth = this.dataset.month; selectedUnit = null; selectedAgeGroup = null;
+                    if (currentVisualizationMode === 'porUnidad') cargarUnidadesTabs();
+                    else cargarGruposEdadTabs(); 
                 });
-                monthTabsContainer.appendChild(li);
+                monthTabsContainerElement.appendChild(li);
             });
-            cargarUnidadesTabs();
-        } else {
-            selectedMonth = null;
-            selectedUnit = null;
-            selectedAgeGroup = null;
-            actualizarGraficos();
-        }
+            if (currentVisualizationMode === 'porUnidad') cargarUnidadesTabs();
+            else cargarGruposEdadTabs();
+        } else { actualizarGraficos(); }
     }
-
+    
     function cargarUnidadesTabs() {
-        unitTabsContainer.innerHTML = '';
-        ageGroupTabsContainer.innerHTML = '';
-        cardsGrid.innerHTML = '';
-
-        if (!selectedYear || !selectedMonth || !datos[selectedYear]?.[selectedMonth]) {
-            selectedUnit = null;
-            selectedAgeGroup = null;
-            actualizarGraficos();
-            return;
-        }
-
-        const unidades = datos[selectedYear][selectedMonth].map(u => u.nombre).sort();
-
+        unitTabsContainerElement.innerHTML = '';
+        limpiarVisualizacionesYTabsInferiores('unidad');
+        if (!selectedYear || !selectedMonth || !datos[selectedYear]?.[selectedMonth]) { actualizarGraficos(); return; }
+        const unidades = datos[selectedYear][selectedMonth].map(u => u.nombre).sort((a, b) => {
+            if (a.toLowerCase() === "delegacional") return -1; if (b.toLowerCase() === "delegacional") return 1;
+            return a.localeCompare(b); 
+        });
         if (unidades.length > 0) {
-            const unidadPreviamenteSeleccionada = selectedUnit;
-            selectedUnit = unidades.includes(unidadPreviamenteSeleccionada) ? unidadPreviamenteSeleccionada : unidades[0];
-
+            const prevSelectedUnit = selectedUnit;
+            selectedUnit = prevSelectedUnit && unidades.includes(prevSelectedUnit) ? prevSelectedUnit : unidades[0];
             unidades.forEach(unidadNombre => {
                 const li = document.createElement('li');
-                li.textContent = unidadNombre;
-                li.dataset.unit = unidadNombre;
-                if (unidadNombre === selectedUnit) {
-                    li.classList.add('active');
-                }
+                li.textContent = unidadNombre; li.dataset.unit = unidadNombre;
+                if (unidadNombre === selectedUnit) li.classList.add('active');
                 li.addEventListener('click', function () {
-                    unitTabsContainer.querySelector('.active')?.classList.remove('active');
-                    this.classList.add('active');
-                    selectedUnit = this.dataset.unit;
-                    selectedAgeGroup = null;
+                    unitTabsContainerElement.querySelector('.active')?.classList.remove('active'); this.classList.add('active');
+                    selectedUnit = this.dataset.unit; selectedAgeGroup = null;
                     cargarGruposEdadTabs();
                 });
-                unitTabsContainer.appendChild(li);
+                unitTabsContainerElement.appendChild(li);
             });
             cargarGruposEdadTabs();
-        } else {
-            selectedUnit = null;
-            selectedAgeGroup = null;
-            actualizarGraficos();
-        }
+        } else { actualizarGraficos(); }
     }
-
+    
     function cargarGruposEdadTabs() {
-        ageGroupTabsContainer.innerHTML = '';
-        cardsGrid.innerHTML = '';
-
-        if (!selectedYear || !selectedMonth || !selectedUnit) {
-            selectedAgeGroup = null;
-            actualizarGraficos();
-            return;
+        ageGroupTabsContainerElement.innerHTML = '';
+        limpiarVisualizaciones();
+        let unidadReferenciaParaGrupos = datos[selectedYear]?.[selectedMonth]?.[0];
+        if (currentVisualizationMode === 'porUnidad') {
+            if (!selectedUnit) { actualizarGraficos(); return; }
+            unidadReferenciaParaGrupos = datos[selectedYear]?.[selectedMonth]?.find(u => u.nombre === selectedUnit) || unidadReferenciaParaGrupos;
         }
-
-        const unidadData = datos[selectedYear]?.[selectedMonth]?.find(u => u.nombre === selectedUnit);
-        if (!unidadData || !unidadData.gruposEdad) {
-            selectedAgeGroup = null;
-            actualizarGraficos();
-            return;
-        }
-
+        if (!unidadReferenciaParaGrupos || !unidadReferenciaParaGrupos.gruposEdad) { actualizarGraficos(); return; }
+    
         const ordenGruposDemograficos = ['Niño', 'Adolescente', 'Mujer', 'Hombre', 'Adulto Mayor'];
-        const gruposDemograficosExistentes = ordenGruposDemograficos.filter(g => unidadData.gruposEdad[g]);
-
-        const opcionesPestanas = ['Todos los grupos'];
-        if (unidadData.gruposEdad['Toda la Unidad']) {
-            opcionesPestanas.push('Toda la Unidad');
+        let opcionesPestanas = [];
+        if (currentVisualizationMode === 'porUnidad') opcionesPestanas.push('Todos los grupos');
+        if (unidadReferenciaParaGrupos.gruposEdad['Toda la Unidad']) opcionesPestanas.push('Toda la Unidad');
+        opcionesPestanas.push(...ordenGruposDemograficos.filter(g => unidadReferenciaParaGrupos.gruposEdad[g]));
+    
+        const prevSelectedAgeGroup = selectedAgeGroup;
+        if (currentVisualizationMode === 'porUnidad') {
+            selectedAgeGroup = prevSelectedAgeGroup && opcionesPestanas.includes(prevSelectedAgeGroup) ? prevSelectedAgeGroup : 'Todos los grupos';
+        } else {
+            const gruposValidosParaModoGrupo = opcionesPestanas.filter(g => g !== 'Todos los grupos');
+            selectedAgeGroup = prevSelectedAgeGroup && gruposValidosParaModoGrupo.includes(prevSelectedAgeGroup) ? prevSelectedAgeGroup : (gruposValidosParaModoGrupo.length > 0 ? gruposValidosParaModoGrupo[0] : null);
         }
-        opcionesPestanas.push(...gruposDemograficosExistentes);
-
-        const grupoPreviamenteSeleccionado = selectedAgeGroup;
-        selectedAgeGroup = opcionesPestanas.includes(grupoPreviamenteSeleccionado) ? grupoPreviamenteSeleccionado : 'Todos los grupos';
-
+    
         opcionesPestanas.forEach(grupoNombre => {
+            if (currentVisualizationMode === 'porGrupo' && grupoNombre === 'Todos los grupos') return; 
             const li = document.createElement('li');
             li.textContent = grupoNombre.replace(/([A-Z])/g, ' $1').replace(/^Todos /, 'Todos ').trim();
             li.dataset.agegroup = grupoNombre;
-            if (grupoNombre === selectedAgeGroup) {
-                li.classList.add('active');
-            }
+            if (grupoNombre === selectedAgeGroup) li.classList.add('active');
             li.addEventListener('click', function () {
-                ageGroupTabsContainer.querySelector('.active')?.classList.remove('active');
-                this.classList.add('active');
+                ageGroupTabsContainerElement.querySelector('.active')?.classList.remove('active'); this.classList.add('active');
                 selectedAgeGroup = this.dataset.agegroup;
                 actualizarGraficos();
             });
-            ageGroupTabsContainer.appendChild(li);
+            ageGroupTabsContainerElement.appendChild(li);
         });
         actualizarGraficos();
     }
-
-    // --- FUNCIÓN PRINCIPAL PARA ACTUALIZAR GRÁFICOS ---
-    function actualizarGraficos() {
-        d3.select(cardsGrid).selectAll('.card').remove();
-
-        if (coberturasVizTitleElement) {
-            if (selectedYear && selectedMonth && selectedUnit) {
-                let titleText = `Coberturas PREVENIMSS para ${selectedUnit}`;
-
-                if (selectedAgeGroup) {
-                    // Formatear el nombre del grupo de edad para mostrarlo (ej. "Adulto Mayor" en lugar de "AdultoMayor")
-                    const displayAgeGroup = selectedAgeGroup.replace(/([A-Z](?=[a-z]))/g, ' $1').trim();
-
-                    if (selectedAgeGroup === 'Todos los grupos') {
-                        titleText += " - Resumen General por Grupos";
-                    } else {
-                        // Para "Toda la Unidad" o grupos específicos como "Niño", "Adolescente"
-                        titleText += ` - ${displayAgeGroup}`;
+    
+    function actualizarTituloPrincipal() {
+        let titleText = 'Coberturas PREVENIMSS';
+         if (selectedYear && selectedMonth) {
+            if (currentVisualizationMode === 'porUnidad') {
+                if (selectedUnit) {
+                    titleText = `Coberturas PREVENIMSS para ${selectedUnit}`;
+                    if (selectedAgeGroup) {
+                        const displayAgeGroup = selectedAgeGroup.replace(/([A-Z](?=[a-z]))/g, ' $1').trim();
+                        titleText += (selectedAgeGroup === 'Todos los grupos') ? " - Resumen General por Grupos" : ` - ${displayAgeGroup}`;
                     }
+                     titleText += ` (${selectedMonth} ${selectedYear})`;
                 }
-
-                titleText += ` (${selectedMonth} ${selectedYear})`;
-                coberturasVizTitleElement.textContent = titleText;
-            } else {
-                // Texto por defecto o mientras no se completan los filtros
-                coberturasVizTitleElement.textContent = 'Coberturas PREVENIMSS';
-            }
-        }
-
-
-        if (!selectedYear || !selectedMonth || !selectedUnit || !selectedAgeGroup) {
-            cardsGrid.innerHTML = '<p class="no-data-message" style="text-align:center; padding: 20px;">Por favor, complete todas las selecciones de filtros para mostrar los datos.</p>';
-            return;
-        }
-
-        const unidadDatos = datos[selectedYear]?.[selectedMonth]?.find(u => u.nombre === selectedUnit);
-
-        if (!unidadDatos || !unidadDatos.gruposEdad) { // Verificación añadida para gruposEdad
-            cardsGrid.innerHTML = `<p class="no-data-message" style="text-align:center; padding: 20px;">No hay datos de grupos de edad para la unidad ${selectedUnit} en ${selectedMonth} de ${selectedYear}.</p>`;
-            return;
-        }
-
-        if (selectedAgeGroup === 'Todos los grupos') {
-            const ordenGruposDemograficos = ['Niño', 'Adolescente', 'Mujer', 'Hombre', 'Adulto Mayor'];
-            const gruposAMostrarIndividuales = ordenGruposDemograficos.filter(g => unidadDatos.gruposEdad[g]);
-
-            let graficosRenderizados = 0;
-
-            gruposAMostrarIndividuales.forEach(grupo => {
-                const datosDeEsteGrupo = unidadDatos.gruposEdad[grupo];
-                if (datosDeEsteGrupo && datosDeEsteGrupo.valores && datosDeEsteGrupo.labels) {
-                    crearRadarChart(grupo, datosDeEsteGrupo, selectedUnit, selectedMonth, selectedYear);
-                    graficosRenderizados++;
+            } else { 
+                if (selectedAgeGroup && selectedAgeGroup !== 'Todos los grupos') {
+                    const displayAgeGroup = selectedAgeGroup.replace(/([A-Z](?=[a-z]))/g, ' $1').trim();
+                    titleText = `Coberturas PREVENIMSS para el Grupo: ${displayAgeGroup.replace(/^Toda la Unidad$/, 'Toda la Unidad (Promedios)')} (${selectedMonth} ${selectedYear})`;
+                } else {
+                     titleText = `Coberturas PREVENIMSS por Grupo Demográfico (${selectedMonth} ${selectedYear})`;
                 }
-            });
-
-            // AÑADIDO: Mostrar también el gráfico de "Toda la Unidad" si existe
-            const datosTodaLaUnidad = unidadDatos.gruposEdad['Toda la Unidad'];
-            if (datosTodaLaUnidad && datosTodaLaUnidad.valores && datosTodaLaUnidad.labels) {
-                crearRadarChart('Toda la Unidad', datosTodaLaUnidad, selectedUnit, selectedMonth, selectedYear);
-                graficosRenderizados++;
-            }
-
-            if (graficosRenderizados === 0) {
-                cardsGrid.innerHTML = `<p class="no-data-message" style="text-align:center; padding: 20px;">No hay grupos demográficos para mostrar en ${selectedUnit}.</p>`;
-            }
-
-        } else { // Caso para 'Toda la Unidad' (si se selecciona directamente) o un grupo demográfico específico
-            const datosGrupoSeleccionado = unidadDatos.gruposEdad[selectedAgeGroup];
-            if (datosGrupoSeleccionado && datosGrupoSeleccionado.valores && datosGrupoSeleccionado.labels) {
-                crearRadarChart(selectedAgeGroup, datosGrupoSeleccionado, selectedUnit, selectedMonth, selectedYear);
-            } else {
-                cardsGrid.innerHTML = `<p class="no-data-message" style="text-align:center; padding: 20px;">No hay datos disponibles para '${selectedAgeGroup.replace(/([A-Z])/g, ' $1').trim()}' en la selección actual.</p>`;
             }
         }
+        coberturasVizTitleElement.textContent = titleText;
     }
 
-    // --- CREAR GRÁFICO RADAR (D3.js) ---
-    function crearRadarChart(grupoEdad, datosGrupo, unidadMedica, mes, ano) {
-        const width = 280, height = 280;
-        const radius = Math.min(width, height) / 2 - 45;
+    function actualizarLeyendaRadar() {
+        radarLegendContainer.innerHTML = '';
+        radarLegendContainer.style.display = 'none'; 
 
-        const card = d3.select(cardsGrid)
+        if (currentVisualizationMode === 'porGrupo' && selectedAgeGroup && selectedAgeGroup !== 'Todos los grupos' && detalles[selectedAgeGroup]) {
+            const legendTitle = document.createElement('h4');
+            const displayAgeGroup = selectedAgeGroup.replace(/([A-Z])/g, ' $1').replace(/^Toda la Unidad$/, 'Toda la Unidad (Promedios)').trim();
+            legendTitle.textContent = `Acciones: ${displayAgeGroup}`;
+            legendTitle.style.color = coloresPorGrupoEdad[selectedAgeGroup] || '#333';
+            radarLegendContainer.appendChild(legendTitle);
+
+            const ul = document.createElement('ul');
+            const unidadDeReferenciaParaLabels = datos[selectedYear]?.[selectedMonth]?.find(u => u.gruposEdad[selectedAgeGroup]);
+            const labelsDeReferencia = unidadDeReferenciaParaLabels?.gruposEdad[selectedAgeGroup]?.labels || [];
+
+            detalles[selectedAgeGroup].forEach((detalle, index) => {
+                const li = document.createElement('li');
+                const labelNumero = labelsDeReferencia[index] || (index + 1); 
+                const descripcionSinNumero = detalle.substring(detalle.indexOf(' ') + 1);
+                li.textContent = `${labelNumero}. ${descripcionSinNumero}`;
+                ul.appendChild(li);
+            });
+            radarLegendContainer.appendChild(ul);
+            radarLegendContainer.style.display = 'block';
+        }
+    }
+    
+    function actualizarGraficos() {
+        limpiarVisualizaciones();
+        actualizarTituloPrincipal();
+        actualizarLeyendaRadar();
+
+        if (currentVisualizationMode === 'porUnidad') {
+            if (!selectedYear || !selectedMonth || !selectedUnit || !selectedAgeGroup) {
+                cardsGrid.innerHTML = '<p class="no-data-message">Por favor, complete todas las selecciones de filtros.</p>'; return;
+            }
+            const unidadDatos = datos[selectedYear]?.[selectedMonth]?.find(u => u.nombre === selectedUnit);
+            if (!unidadDatos || !unidadDatos.gruposEdad) {
+                cardsGrid.innerHTML = `<p class="no-data-message">No hay datos para ${selectedUnit} en ${selectedMonth} ${selectedYear}.</p>`; return;
+            }
+            if (selectedAgeGroup === 'Todos los grupos') {
+                const ordenGrupos = ['Niño', 'Adolescente', 'Mujer', 'Hombre', 'Adulto Mayor', 'Toda la Unidad'];
+                ordenGrupos.forEach(grupo => { if (unidadDatos.gruposEdad[grupo]) crearRadarChart(grupo, unidadDatos.gruposEdad[grupo], selectedUnit, selectedMonth, selectedYear, cardsGrid); });
+            } else {
+                const datosGrupoSel = unidadDatos.gruposEdad[selectedAgeGroup];
+                if (datosGrupoSel) crearRadarChart(selectedAgeGroup, datosGrupoSel, selectedUnit, selectedMonth, selectedYear, cardsGrid);
+                else cardsGrid.innerHTML = `<p class="no-data-message">No hay datos para '${selectedAgeGroup.replace(/([A-Z])/g, ' $1').trim()}' en la selección actual.</p>`;
+            }
+        } else { // Modo 'porGrupo'
+            if (!selectedYear || !selectedMonth || !selectedAgeGroup || selectedAgeGroup === 'Todos los grupos') {
+                cardsGrid.innerHTML = '<p class="no-data-message">Por favor, seleccione Año, Mes y un Grupo Demográfico específico.</p>'; return;
+            }
+            const unidadesEnMes = datos[selectedYear]?.[selectedMonth];
+            if (!unidadesEnMes || unidadesEnMes.length === 0) { cardsGrid.innerHTML = '<p class="no-data-message">No hay unidades con datos.</p>'; return; }
+
+            const unidadesConDatos = unidadesEnMes.map(u => {
+                const dG = u.gruposEdad[selectedAgeGroup];
+                if (dG && dG.valores && dG.valores.length > 0) return { nombre: u.nombre, datosGrupo: dG, promedio: dG.valores.reduce((a,b)=>a+b,0)/dG.valores.length };
+                return null;
+            }).filter(u => u !== null);
+
+            if (unidadesConDatos.length === 0) { cardsGrid.innerHTML = `<p class="no-data-message">No hay datos para '${selectedAgeGroup.replace(/([A-Z])/g, ' $1').trim()}' en ${selectedMonth} ${selectedYear}.</p>`; return; }
+
+            let delegacionalData = null;
+            const otrasUnidades = unidadesConDatos.filter(u => { if (u.nombre.toLowerCase() === 'delegacional') { delegacionalData = u; return false; } return true; });
+            otrasUnidades.sort((a, b) => b.promedio - a.promedio);
+
+            otrasUnidades.forEach(uData => crearRadarChart(selectedAgeGroup, uData.datosGrupo, uData.nombre, selectedMonth, selectedYear, cardsGrid, false));
+            if (delegacionalData) crearRadarChart(selectedAgeGroup, delegacionalData.datosGrupo, delegacionalData.nombre, selectedMonth, selectedYear, cardsGrid, true); // Renderizar Delegacional al final en cardsGrid
+        }
+    }
+    
+    function crearRadarChart(grupoEdad, datosGrupo, unidadMedica, mes, ano, contenedor, esDelegacional = false) {
+        const isPorGrupoMode = currentVisualizationMode === 'porGrupo';
+        // Tamaños base para tarjetas normales
+        let width = 260, height = 260, cardHeightPadding = 110, radiusPadding = 40, 
+            valueLabelOffset = 10, valueLabelFontSize = "8px", 
+            axisLabelFontSize = "7.5px", axisLabelOffsetFactor = 1.22,
+            cardPadding = 10; // Padding interno de la tarjeta
+
+        if (esDelegacional && isPorGrupoMode) { // Delegacional en modo "Por Grupo Demográfico" es más grande
+            width = 340; height = 340; cardHeightPadding = 130; radiusPadding = 55;
+            valueLabelOffset = 14; valueLabelFontSize = "10px"; axisLabelFontSize = "9px";
+            axisLabelOffsetFactor = 1.18;
+            cardPadding = 15;
+        }
+    
+        const cardWidth = width + (cardPadding * 2);
+        const cardHeight = height + cardHeightPadding;
+        const radius = Math.min(width, height) / 2 - radiusPadding;
+    
+        const card = d3.select(contenedor)
             .append('div')
-            .attr('class', 'card')
-            .style('width', `${width + 20}px`)
-            .style('height', `${height + 120}px`) // Esto haría la tarjeta de 380px de alto
+            .attr('class', 'card' + (esDelegacional && isPorGrupoMode ? ' delegacional-card' : ''))
+            .style('width', `${cardWidth}px`)
+            .style('height', `${cardHeight}px`)
             .on('mouseenter', (event) => mostrarDetalles(event, grupoEdad, datosGrupo, unidadMedica, mes, ano))
             .on('mouseleave', () => tarjetaDetalleInfo.style.display = 'none');
-
+    
+        let cardTitleText, cardSubText;
+        const promedioActual = (valores) => {
+            if (!valores || valores.length === 0) return "N/A";
+            return (valores.reduce((a,b) => a+b, 0) / valores.length).toFixed(1);
+        };
+        const prom = promedioActual(datosGrupo.valores);
+    
+        if (currentVisualizationMode === 'porUnidad') {
+            cardTitleText = grupoEdad.replace(/([A-Z](?=[a-z]))/g, ' $1').trim();
+            cardSubText = `${unidadMedica} - ${mes} ${ano}`;
+        } else { 
+            cardTitleText = unidadMedica;
+            cardSubText = `${grupoEdad.replace(/([A-Z](?=[a-z]))/g, ' $1').replace(/^Toda la Unidad$/, 'Toda la UMF (Promedio)') .trim()} (${prom}%) - ${mes} ${ano}`;
+             if (esDelegacional) cardTitleText = "Delegacional";
+        }
+        
         card.append("div")
             .attr("class", "card-title")
             .style("color", coloresPorGrupoEdad[grupoEdad] || '#333')
-            .html(`
-                <h3>${grupoEdad.replace(/([A-Z])/g, ' $1').trim()}</h3>
-                <small>${unidadMedica} - ${mes} ${ano}</small>
-            `);
-
+            .html(`<h3>${cardTitleText}</h3><small>${cardSubText}</small>`);
+    
         const svg = card.append('svg')
             .attr('width', width)
             .attr('height', height)
             .append('g')
             .attr('transform', `translate(${width / 2}, ${height / 2})`);
-
-        const maxValor = Math.max(100, d3.max(datosGrupo.valores) || 100);
+    
+        const maxValor = 100;
         const escala = d3.scaleLinear().domain([0, maxValor]).range([0, radius]);
-        const anguloSlice = (2 * Math.PI) / datosGrupo.labels.length;
-
-        const line = d3.lineRadial()
-            .angle((_, i) => anguloSlice * i)
-            .radius(d => escala(d))
-            .curve(d3.curveLinearClosed);
-
-        svg.selectAll(".axis")
-            .data(datosGrupo.labels)
-            .enter().append("line")
+        const anguloSlice = (Math.PI * 2) / datosGrupo.labels.length;
+    
+        const line = d3.lineRadial().angle((_, i) => anguloSlice * i).radius(d => escala(d)).curve(d3.curveLinearClosed);
+    
+        svg.selectAll(".axis").data(datosGrupo.labels).enter().append("line")
             .attr("x1", 0).attr("y1", 0)
             .attr("x2", (_, i) => Math.sin(anguloSlice * i) * radius)
             .attr("y2", (_, i) => -Math.cos(anguloSlice * i) * radius)
-            .attr("stroke", "#CDCDCD")
-            .attr("stroke-width", 1)
-            .attr("stroke-dasharray", "3 3");
-
-        const niveles = 5;
+            .attr("stroke", "#CDCDCD").attr("stroke-width", 1).attr("stroke-dasharray", "3 3");
+    
+        const niveles = 4;
         for (let j = 0; j < niveles; j++) {
-            svg.append("circle")
-                .attr("cx", 0)
-                .attr("cy", 0)
-                .attr("r", (radius / niveles) * (j + 1))
-                .style("fill", "none")
-                .style("stroke", "#CDCDCD")
-                .style("stroke-dasharray", "1 2")
-                .style("stroke-width", 0.5);
+            const nivelValor = (maxValor / niveles) * (j + 1);
+            svg.append("circle").attr("cx", 0).attr("cy", 0).attr("r", escala(nivelValor))
+                .style("fill", "none").style("stroke", "#E0E0E0").style("stroke-dasharray", "2 2").style("stroke-width", 0.7);
+            svg.append("text").attr("x", 3).attr("y", -escala(nivelValor) - 2)
+                .text(nivelValor + "%").style("font-size", "7px").style("fill", "#777").attr("text-anchor", "start");
         }
-
+    
         const valoresDesdeCentro = new Array(datosGrupo.valores.length).fill(0);
-        const path = svg.append("path")
-            .datum(valoresDesdeCentro)
-            .attr("d", line)
-            .attr("fill", coloresPorGrupoEdad[grupoEdad] || '#3498db')
-            .attr("fill-opacity", 0)
-            .attr("stroke", coloresPorGrupoEdad[grupoEdad] || '#3498db')
-            .attr("stroke-width", 2.5);
-
-        path.transition()
-            .duration(1000)
-            .ease(d3.easeCubicOut)
-            .attrTween("d", function () {
-                const interpolador = d3.interpolate(valoresDesdeCentro, datosGrupo.valores);
-                return t => line(interpolador(t));
-            })
-            .style("fill-opacity", 0.3);
-
-        svg.selectAll(".punto-dato")
-            .data(datosGrupo.valores)
-            .enter().append("circle")
+        const path = svg.append("path").datum(valoresDesdeCentro).attr("d", line)
+            .attr("fill", coloresPorGrupoEdad[grupoEdad] || '#3498db').attr("fill-opacity", 0)
+            .attr("stroke", coloresPorGrupoEdad[grupoEdad] || '#3498db').attr("stroke-width", 2.5);
+    
+        path.transition().duration(1000).ease(d3.easeCubicOut)
+            .attrTween("d", function () { return t => line(d3.interpolate(valoresDesdeCentro, datosGrupo.valores)(t)); })
+            .style("fill-opacity", 0.35);
+    
+        svg.selectAll(".punto-dato").data(datosGrupo.valores).enter().append("circle")
             .attr("class", "punto-dato")
             .attr("cx", (d, i) => Math.sin(anguloSlice * i) * escala(d))
             .attr("cy", (d, i) => -Math.cos(anguloSlice * i) * escala(d))
-            .attr("r", 3.5)
-            .attr("fill", "white")
-            .attr("stroke", coloresPorGrupoEdad[grupoEdad] || '#3498db')
-            .attr("stroke-width", 1.5)
-            .style("opacity", 0)
-            .transition()
-            .delay(800)
-            .style("opacity", 1);
-        // NUEVO: Añadir etiquetas de valor para cada punto del radar
-        svg.selectAll(".valor-punto-etiqueta")
-            .data(datosGrupo.valores)
-            .enter().append("text")
+            .attr("r", 3).attr("fill", "white")
+            .attr("stroke", coloresPorGrupoEdad[grupoEdad] || '#3498db').attr("stroke-width", 1.5)
+            .style("opacity", 0).transition().delay(800).style("opacity", 1);
+    
+        svg.selectAll(".valor-punto-etiqueta").data(datosGrupo.valores).enter().append("text")
             .attr("class", "valor-punto-etiqueta")
-            .attr("x", function (d, i) {
-                const offset = 12; // Desplazamiento hacia afuera del punto. Ajusta según sea necesario.
-                return Math.sin(anguloSlice * i) * (escala(d) + offset);
-            })
-            .attr("y", function (d, i) {
-                const offset = 12; // Desplazamiento hacia afuera del punto.
-                // Pequeño ajuste vertical para mejorar el centrado visual del texto.
-                // El valor '3' puede variar según la fuente y tamaño.
-                return -Math.cos(anguloSlice * i) * (escala(d) + offset) + 3;
-            })
-            .text(function (d) {
-                return d.toFixed(1); // Muestra el valor con un decimal. Ejemplo: 78.9
-            })
-            .style("font-size", "12px") // Tamaño de fuente pequeño para no saturar.
-            .style("font-family", "Montserrat, sans-serif") // Mantener consistencia de fuente.
-            .style("fill", function () {
-                // Usar un color más oscuro que el del polígono del radar para buena legibilidad.
-                const colorBase = coloresPorGrupoEdad[grupoEdad] || '#333333';
-                return d3.color(colorBase).darker(0.75);
-            })
-            .style("text-anchor", "middle") // Centrar el texto horizontalmente en su coordenada 'x'.
-            .style("dominant-baseline", "middle") // Centrar el texto verticalmente en su coordenada 'y'.
-            .style("pointer-events", "none") // Para que el texto no interfiera con eventos del mouse en los puntos.
-            .style("opacity", 0) // Iniciar oculto para la transición.
-            .transition()
-            .delay(900) // Aparecer un poco después de que los puntos se hayan dibujado.
-            .style("opacity", 1); // Mostrar gradualmente.
-
-        svg.selectAll(".label-eje")
-            .data(datosGrupo.labels)
-            .enter().append("text")
+            .attr("x", (d, i) => Math.sin(anguloSlice * i) * (escala(d) + valueLabelOffset))
+            .attr("y", (d, i) => -Math.cos(anguloSlice * i) * (escala(d) + valueLabelOffset) + 3)
+            .text(d => d.toFixed(1)).style("font-size", valueLabelFontSize).style("font-family", "Montserrat, sans-serif")
+            .style("fill", d3.color(coloresPorGrupoEdad[grupoEdad] || '#333').darker(0.85))
+            .style("text-anchor", "middle").style("dominant-baseline", "middle")
+            .style("pointer-events", "none").style("opacity", 0).transition().delay(900).style("opacity", 1);
+    
+        svg.selectAll(".label-eje").data(datosGrupo.labels).enter().append("text")
             .attr("class", "label-eje")
-            .attr("x", (_, i) => Math.sin(anguloSlice * i) * (radius * 1.20))
-            .attr("y", (_, i) => -Math.cos(anguloSlice * i) * (radius * 1.20))
-            .text(d => d)
-            .style("font-size", "8px")
-            .style("font-weight", "500")
-            .style("fill", "#444")
-            .attr("text-anchor", (d, i) => {
-                const angle = (anguloSlice * i) % (2 * Math.PI);
-                if (Math.abs(angle - 0) < 0.01 || Math.abs(angle - Math.PI) < 0.01) return "middle";
-                if (angle > 0 && angle < Math.PI) return "start";
-                return "end";
-            })
-            .attr("dy", (d, i) => {
-                const angle = (anguloSlice * i) % (2 * Math.PI);
-                if (Math.abs(angle - Math.PI / 2) < 0.01) return "-0.4em";
-                if (Math.abs(angle - 3 * Math.PI / 2) < 0.01) return "1em";
-                return "0.35em";
-            })
-            .style("opacity", 0)
-            .transition()
-            .delay(800)
-            .style("opacity", 1);
-
-        const calcularPromedio = (valores) => {
-            if (!valores || valores.length === 0) return "N/A";
-            const suma = valores.reduce((a, b) => a + b, 0);
-            return (suma / valores.length).toFixed(1);
-        };
-        const promedio = calcularPromedio(datosGrupo.valores);
-        card.append("div")
-            .attr("class", "promedio")
-            .html(`<span class="promedio-label">Cobertura</span><strong>${promedio}%</strong>`);
+            .attr("x", (_, i) => Math.sin(anguloSlice * i) * (radius * axisLabelOffsetFactor))
+            .attr("y", (_, i) => -Math.cos(anguloSlice * i) * (radius * axisLabelOffsetFactor))
+            .text(d => d).style("font-size", axisLabelFontSize).style("font-weight", "500").style("fill", "#444")
+            .attr("text-anchor", (_,i) => { const angleDeg=(anguloSlice*i*180/Math.PI+360)%360; if(Math.abs(angleDeg-0)<1e-6||Math.abs(angleDeg-180)<1e-6)return"middle";if(angleDeg>0&&angleDeg<180)return"start";return"end";})
+            .attr("dy", (_,i) => { const angleDeg=(anguloSlice*i*180/Math.PI+360)%360; if(Math.abs(angleDeg-90)<1e-6)return"-0.4em";if(Math.abs(angleDeg-270)<1e-6)return"0.8em";return"0.3em";})
+            .style("opacity", 0).transition().delay(800).style("opacity", 1);
+    
+        card.append("div").attr("class", "promedio").html(`<span class="promedio-label">Cobertura</span><strong>${prom}%</strong>`);
     }
 
-    // --- TOOLTIP (Mostrar Detalles) ---
     function mostrarDetalles(event, grupoEdad, datosGrupo, unidadMedica, mes, ano) {
         const detallesGrupo = detalles[grupoEdad] || [];
         let html = "";
-
-        // Dentro de la función mostrarDetalles:
         if (grupoEdad === 'Toda la Unidad') {
-            // const detallesTodaLaUnidad = detalles[grupoEdad] || []; // Ya tienes detallesGrupo que es igual
-            html = datosGrupo.valores.map((valor, i) => { // Iteramos sobre los valores, usando el índice 'i'
-                // Obtenemos la descripción correcta del objeto 'detalles'
+            html = datosGrupo.valores.map((valor, i) => {
                 const descripcionItem = detalles[grupoEdad] ? (detalles[grupoEdad][i] || `Dato ${i + 1}`) : `Dato ${i + 1}`;
-
-                // Extraemos el nombre del grupo demográfico real de la descripción para el color del bullet
-                // Ejemplo: de "1. Niño", extraemos "Niño"
                 let nombreGrupoParaColor = '';
                 const partesDescripcion = descripcionItem.split('. ');
                 if (partesDescripcion.length > 1) {
                     nombreGrupoParaColor = partesDescripcion[1].trim();
-                    // Asegurarse de que "Adulto Mayor" se maneje como una sola clave si así está en coloresPorGrupoEdad
-                    if (nombreGrupoParaColor.toLowerCase() === 'adulto mayor') {
-                        nombreGrupoParaColor = 'Adulto Mayor';
-                    }
+                    if (nombreGrupoParaColor.toLowerCase().includes('adulto mayor')) nombreGrupoParaColor = 'Adulto Mayor';
                 }
-
                 const valorFormateado = valor?.toFixed(1) || 'N/A';
-
-                return `<li>
-                    <span class="bullet" style="color:${coloresPorGrupoEdad[nombreGrupoParaColor] || '#7f8c8d'}">●</span>
-                    <strong>${descripcionItem}:</strong> 
-                    <span class="valor_detalle">${valorFormateado}%</span>
-                </li>`;
+                return `<li><span class="bullet" style="color:${coloresPorGrupoEdad[nombreGrupoParaColor] || '#7f8c8d'}">●</span><strong>${descripcionItem}:</strong> <span class="valor_detalle">${valorFormateado}%</span></li>`;
             }).join('');
         } else {
-            // El código para los otros grupos de edad permanece igual
             html = datosGrupo.labels.map((labelAccion, i) => {
-                const descripcionAccion = detallesGrupo[i] || labelAccion; // detallesGrupo es detalles[grupoEdad]
-                return `<li>
-                    <span class="bullet" style="color:${coloresPorGrupoEdad[grupoEdad] || '#7f8c8d'}">●</span>
-                    <strong>${descripcionAccion}:</strong> 
-                    <span class="valor_detalle">${datosGrupo.valores[i]?.toFixed(1) || 'N/A'}%</span>
-                </li>`;
+                const descripcionAccion = detallesGrupo[i] || `Acción ${labelAccion}`;
+                return `<li><span class="bullet" style="color:${coloresPorGrupoEdad[grupoEdad] || '#7f8c8d'}">●</span><strong>${descripcionAccion.substring(descripcionAccion.indexOf(' ') + 1)}:</strong> <span class="valor_detalle">${datosGrupo.valores[i]?.toFixed(1) || 'N/A'}%</span></li>`;
             }).join('');
         }
 
         const tituloDetalleH1 = document.getElementById('tituloDetalle');
         if (tituloDetalleH1) {
-            tituloDetalleH1.innerHTML = `${unidadMedica} - ${grupoEdad.replace(/([A-Z])/g, ' $1').trim()}`;
-            tituloDetalleH1.innerHTML += `<br><small style="font-size: 0.8em; color: #ccc;">(${mes} ${ano})</small>`;
+            let tituloTooltip = '';
+            if (currentVisualizationMode === 'porUnidad') {
+                tituloTooltip = `${unidadMedica} - ${grupoEdad.replace(/([A-Z](?=[a-z]))/g, ' $1').replace(/^Toda la Unidad$/, 'Toda la UMF (Promedios)').trim()}`;
+            } else {
+                tituloTooltip = `${unidadMedica} (${grupoEdad.replace(/([A-Z](?=[a-z]))/g, ' $1').replace(/^Toda la Unidad$/, 'Toda la UMF (Promedios)').trim()})`;
+            }
+            tituloDetalleH1.innerHTML = `${tituloTooltip}<br><small style="font-size: 0.8em; color: #ccc;">(${mes} ${ano})</small>`;
         }
 
         textoDetalle.innerHTML = `<ul>${html}</ul>`;
         tarjetaDetalleInfo.style.display = 'block';
-
+        
         const currentCard = event.currentTarget;
         const cardRect = currentCard.getBoundingClientRect();
         const tooltipWidth = tarjetaDetalleInfo.offsetWidth;
         const tooltipHeight = tarjetaDetalleInfo.offsetHeight;
-        const spacing = 15;
-        let left, top;
+        const spacing = 15; let left, top;
 
-        if (cardRect.right + tooltipWidth + spacing < window.innerWidth) {
-            left = cardRect.right + spacing;
-            top = cardRect.top + window.scrollY;
-        } else if (cardRect.left - tooltipWidth - spacing > 0) {
-            left = cardRect.left - tooltipWidth - spacing;
-            top = cardRect.top + window.scrollY;
-        } else if (cardRect.bottom + tooltipHeight + spacing < window.innerHeight + window.scrollY) {
-            left = cardRect.left;
-            top = cardRect.bottom + spacing + window.scrollY;
-        } else {
-            left = cardRect.left;
-            top = cardRect.top - tooltipHeight - spacing + window.scrollY;
-        }
-
-        if (top + tooltipHeight > window.innerHeight + window.scrollY) {
-            top = window.innerHeight + window.scrollY - tooltipHeight - spacing;
-        }
-        if (top < window.scrollY) {
-            top = window.scrollY + spacing;
-        }
-        if (left < 0) {
-            left = spacing;
-        }
-        if (left + tooltipWidth > window.innerWidth) {
-            left = window.innerWidth - tooltipWidth - spacing;
-        }
-
+        if (cardRect.right + tooltipWidth + spacing < window.innerWidth) { left = cardRect.right + spacing; top = cardRect.top + window.scrollY; } 
+        else if (cardRect.left - tooltipWidth - spacing > 0) { left = cardRect.left - tooltipWidth - spacing; top = cardRect.top + window.scrollY; } 
+        else if (cardRect.bottom + tooltipHeight + spacing < window.innerHeight + window.scrollY) { left = cardRect.left + (cardRect.width / 2) - (tooltipWidth / 2); top = cardRect.bottom + spacing + window.scrollY; } 
+        else { left = cardRect.left + (cardRect.width / 2) - (tooltipWidth / 2); top = cardRect.top - tooltipHeight - spacing + window.scrollY; }
+        
+        top = Math.max(window.scrollY + spacing, Math.min(top, window.innerHeight + window.scrollY - tooltipHeight - spacing));
+        left = Math.max(spacing, Math.min(left, window.innerWidth - tooltipWidth - spacing));
+    
         tarjetaDetalleInfo.style.position = 'absolute';
         tarjetaDetalleInfo.style.left = `${left}px`;
         tarjetaDetalleInfo.style.top = `${top}px`;
     }
 
-    // --- INICIALIZACIÓN ---
+    modeLabelUnidad.classList.add('active-mode-label');
+    modeLabelGrupo.classList.remove('active-mode-label');
+    actualizarVisibilidadFiltros();
     cargarAnosTabs();
 });

@@ -830,6 +830,193 @@ nav.tabs-months {
   }
 }
 
+/* ============== COMPONENTES GENERALES Y COBERTURAS ============== */
+.container_page { padding: 20px 3%; }
+
+/* --- Selector de Modo de Visualización --- */
+.mode-selector-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center; 
+    margin-bottom: 20px;
+    padding: 8px 12px;
+    background-color: #f0f2f5;
+    border-radius: 6px;
+    gap: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.mode-selector-wrapper .main-label {
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 0.95em;
+    margin-right: 10px;
+}
+.mode-selector-wrapper .mode-text {
+    font-size: 0.9em; 
+    color: #555;
+    cursor: default;
+    transition: font-weight 0.3s, color 0.3s;
+}
+.mode-selector-wrapper .mode-text.active-mode-label {
+    font-weight: bold;
+    color: #18bc9c;
+}
+
+/* --- Interruptor (Toggle Switch) Pequeño --- */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 40px; 
+    height: 20px; 
+    vertical-align: middle;
+    margin: 0 5px;
+}
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 20px; }
+.slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+input:checked + .slider { background-color: #18bc9c; }
+input:focus + .slider { box-shadow: 0 0 1px #18bc9c; }
+input:checked + .slider:before { transform: translateX(20px); }
+
+.hidden-filter { display: none !important; }
+
+/* --- Contenedor Maestro para Gráficos y Leyenda --- */
+#visualizationMasterContainer {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap; 
+    gap: 20px;
+    align-items: flex-start; /* Alinea la leyenda con el inicio de los gráficos */
+}
+#chartsArea {
+    flex-grow: 1;
+    min-width: 0; 
+}
+
+/* --- Cuadrícula de Tarjetas --- */
+.cards_grid { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); /* Tarjetas un poco más pequeñas para acomodar más */
+    gap: 10px; /* Espacio entre tarjetas */
+    align-items: start; /* Las tarjetas se alinean arriba */
+}
+
+.card { 
+    background: white; 
+    border-radius: 12px; 
+    padding: 10px; /* Padding reducido para tarjetas más pequeñas */
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08); 
+    transition: transform 0.2s ease, box-shadow 0.2s ease; 
+    border: 1px solid #e0e0e0; 
+    position: relative; 
+    /* transform: scale(1);  Quitamos el scale por defecto de 0.83 */
+    /* width: 100%; Aseguramos que la tarjeta ocupe el espacio de la celda del grid */
+}
+.card:hover { 
+    transform: translateY(-4px); 
+    box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+}
+
+.card.delegacional-card {
+    border: 2.5px solid #18bc9c !important;
+    /* Para que ocupe más espacio en la cuadrícula, se puede jugar con grid-column-end si la última fila tiene espacio */
+    /* O simplemente se verá más grande por su contenido (SVG más grande) */
+    /* Si la última fila tiene, por ejemplo, 3 columnas y es el último item: */
+    /* grid-column-start: span 2;  o grid-column: -3 / -1; (si es la última y quieres que ocupe 2 de 3 columnas) */
+    /* Esto es complejo de hacer genérico con auto-fit. La opción más simple es dejar que su tamaño mayor lo haga destacar. */
+    transform: scale(1) !important; /* Sin reducción de escala */
+    box-shadow: 0 6px 18px rgba(0,0,0,0.1) !important;
+    /* width se ajustará al contenido del SVG + padding */
+}
+.card.delegacional-card .card-title h3 {
+    font-size: 1.15em !important; 
+    color: #18bc9c !important;
+}
+.card.delegacional-card .promedio strong {
+    font-size: 1.35em !important;
+}
+
+.card-title { text-align: center; margin-bottom: 8px; font-size: 0.85em; } /* Ajustado */
+.card-title h3 { margin: 0 0 2px 0; font-weight: 600; }
+.card-title small { font-size: 0.8em; color: #666; } /* Ajustado */
+
+.promedio { text-align: center; margin-top: 10px; padding-top: 10px; padding-bottom: 8px; color: #75828F; font-size: 0.85em; line-height: 1.4; font-weight: bolder; border-top: 1px solid #e0e0e0; }
+.promedio strong { color: #18bc9c; font-size: 1.2em; font-weight: 700; margin-left: 5px; }
+
+/* --- Leyenda para el Modo "Por Grupo Demográfico" --- */
+#radarLegendContainer {
+    width: 250px; /* Ancho ligeramente reducido para la leyenda */
+    flex-shrink: 0; 
+    background-color: #ffffff;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border: 1px solid #dcdcdc;
+    align-self: flex-start; 
+    max-height: calc(100vh - 250px); /* Ajusta según sea necesario */
+    overflow-y: auto;
+    display: none;
+}
+#radarLegendContainer h4 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-size: 1em; 
+    border-bottom: 1px solid #e9ecef;
+    padding-bottom: 8px;
+    text-align: center;
+    font-weight: 600;
+    color: #333;
+}
+#radarLegendContainer ul { list-style: none; padding-left: 0; font-family: "Montserrat", sans-serif; }
+#radarLegendContainer ul li { font-size: 0.78em; margin-bottom: 6px; line-height: 1.45; color: #333; }
+
+
+/* (Resto de tu mystyle.css existente: #detalleInfo, TABS, .visualization-title-container, RESPONSIVE, etc.) */
+/* Asegúrate que las media queries no interfieran negativamente con los nuevos layouts. */
+/* Por ejemplo, para pantallas pequeñas, #visualizationMasterContainer podría volver a flex-direction: column */
+@media (max-width: 992px) { /* Un breakpoint intermedio antes de tablet */
+    #visualizationMasterContainer {
+        flex-direction: column;
+    }
+    #radarLegendContainer {
+        width: 100%; /* Ocupa todo el ancho */
+        margin-left: 0;
+        margin-top: 20px; /* Espacio si va debajo */
+        max-height: 300px; /* Ajustar altura para móvil */
+    }
+}
+
+@media (max-width: 768px) {
+  /* ... tus otros estilos responsive ... */
+  .cards_grid {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); /* Tarjetas aún más pequeñas en tablet */
+    gap: 10px;
+  }
+  .card {
+     transform: scale(1); /* Sin escalado en móvil/tablet por defecto para mejor uso del espacio */
+  }
+   .card:hover {
+     transform: translateY(-3px);
+  }
+
+}
+
+@media (max-width: 480px) {
+  /* ... tus otros estilos responsive ... */
+   .cards_grid {
+    grid-template-columns: 1fr; /* Una columna en móviles muy pequeños */
+  }
+  .mode-selector-wrapper {
+      flex-direction: column; /* Apila los elementos del selector de modo */
+      align-items: center;
+      gap: 5px;
+  }
+  .mode-selector-wrapper .main-label {
+      margin-right: 0;
+      margin-bottom: 5px;
+  }
+}
+
 /* Se eliminan las media queries específicas para .cards_grid de (min-width: 768px) y (min-width: 1200px)
    ya que repeat(auto-fit, minmax(...)) manejará las columnas. */
 
