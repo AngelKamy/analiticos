@@ -21,9 +21,8 @@ html {
   background-color: #f9f9f9; /* Color de fondo general */
   color: #2b2b2b; /* Color de texto principal */
   scroll-behavior: smooth; /* Desplazamiento suave para anclas internas */
-  padding-top: 60px; /* Padding superior en el body. NOTA: Considerar la altura total de elementos fijos (header + menu_bar) que es 142px. */
+  padding-top: 63px; 
   font-size: 14px; /* Tamaño de fuente base para la aplicación */
-  /* Base size -> Comentario original del usuario */
 }
 
 /* Estilos base para enlaces (<a>) */
@@ -41,744 +40,668 @@ hr {
 }
 
 /* ============== HEADER FIXED ============== */
-/* Estilos para el contenedor del encabezado principal */
 .encabezado {
-  display: flex; /* Habilita Flexbox para alinear elementos internos */
-  flex-wrap: wrap; /* Permite que los elementos se envuelvan en múltiples líneas si no caben */
-  align-items: center; /* Centra verticalmente los elementos hijos */
-  background-color: #2c3e50; /* Color de fondo oscuro para el header */
-  color: white; /* Color de texto blanco para contraste */
-  padding: 10px; /* Padding interno */
-  position: fixed; /* Fija el header en la parte superior de la ventana */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  background-color: #2c3e50;
+  color: white;
+  padding: 10px;
+  position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 300; /* Asegura que el header esté sobre otros elementos (excepto aquellos con z-index > 300) */
-  height: 120px; /* Altura fija del header */
+  z-index: 300;
+  height: 120px;
 }
 
-/* Estilos para la imagen del logo dentro del header */
 .logo img {
-  /* Se podría especificar más con .encabezado .logo img */
-  max-width: 180px; /* Ancho máximo de la imagen del logo */
-  height: auto; /* Mantiene la proporción de la imagen */
+  max-width: 180px;
+  height: auto;
 }
 
-/* Estilos para el bloque del título dentro del header */
 .titulo {
-  /* Se podría especificar más con .encabezado .titulo */
-  margin-left: 20px; /* Margen a la izquierda del bloque del título */
+  margin-left: 20px;
 }
 
-/* Estilos para el título principal (h1) en el header */
 .titulo h1 {
-  font-size: 1.286em; /* Tamaño de fuente relativo al base (14px * 1.286 = Aprox. 18px) */
-  font-weight: 700; /* Texto en negrita */
+  font-size: 1.286em;
+  font-weight: 700;
 }
 
-/* Estilos para el subtítulo (h2) en el header */
 .titulo h2 {
-  font-size: 0.95em; /* Tamaño de fuente relativo (Aprox. 13.3px) */
-  font-weight: 400; /* Peso de fuente normal */
-  opacity: 0.8; /* Ligera transparencia */
+  font-size: 0.95em;
+  font-weight: 400;
+  opacity: 0.8;
 }
 
-/* Estilos para la línea horizontal dentro del bloque del título del header */
 .titulo hr {
-  width: 200px; /* Ancho de la línea */
-  background-color: #18bc9c; /* Color verde distintivo */
-  /* Hereda height: 2px y margin: 2px 0 de la regla base 'hr' */
+  width: 200px;
+  background-color: #18bc9c;
 }
 
 /* ============== MENU FIXED ============== */
-/* Estilos para la barra de menú principal */
 .menu_bar {
-  background-color: #34495e; /* Color de fondo para la barra de menú */
-  position: fixed; /* Fija la barra de menú */
-  /* top: 0;  NOTA: Si el header .encabezado también está en top:0 y ambos tienen z-index:300,
-                 el comportamiento de superposición puede ser inesperado o depender del orden en el DOM.
-                 Para que esté debajo del .encabezado (height: 120px), debería ser top: 120px. */
+  background-color: #34495e;
+  position: fixed;
+  top: 120px; /* Debajo del encabezado */
   left: 0;
   right: 0;
-  z-index: 300; /* Mismo z-index que .encabezado. */
-  height: 22px; /* Altura fija de la barra de menú */
+  z-index: 299;
+  height: 22px;
 }
 
-/* Estilos para la lista no ordenada (ul) dentro de la barra de menú */
 .menu_bar ul {
-  list-style: none; /* Elimina los estilos de viñeta de la lista */
-  display: flex; /* Habilita Flexbox */
-  justify-content: center; /* Centra los ítems del menú horizontalmente */
-  padding: 1px; /* Padding mínimo */
-  gap: 25px; /* Espacio entre los ítems del menú */
-  height: 100%; /* La lista ocupa toda la altura de .menu_bar */
-  align-items: center; /* Centra los ítems verticalmente */
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  padding: 1px;
+  gap: 25px;
+  height: 100%;
+  align-items: center;
 }
 
-/* Estilos para los enlaces (a) dentro de los ítems de la lista del menú */
 .menu_bar ul li a {
-  color: white; /* Color del texto del enlace */
-  padding: 0px 16px; /* Padding horizontal, sin padding vertical */
-  border-radius: 6px; /* Bordes redondeados */
-  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); /* Transición suave para todos los cambios */
-  font-size: 1em; /* Tamaño de fuente igual al base del body (14px) */
-  position: relative; /* Necesario para el posicionamiento absoluto del pseudo-elemento ::after */
-  overflow: hidden; /* Si se usan efectos de fondo que se desbordan */
-  transform: translateZ(
-    0
-  ); /* Puede promover el elemento a su propia capa de composición para animaciones (hardware acceleration hint) */
-  /* Las siguientes propiedades son para un efecto de fondo animado que no está completamente activo o implementado */
+  color: white;
+  padding: 0px 16px;
+  border-radius: 6px;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  font-size: 1em;
+  position: relative;
+  overflow: hidden;
+  transform: translateZ(0);
   background-size: 200% 100%;
   background-position: right bottom;
 }
 
-/* Estilos para el estado hover de los enlaces del menú */
 .menu_bar ul li a:hover {
-  background: none; /* Elimina el fondo (podría ser para mostrar otro efecto o color subyacente) */
-  color: #18bc9c; /* Cambia el color del texto al distintivo verde */
-  transform: translateY(-2px); /* Mueve el enlace 2px hacia arriba */
-  box-shadow: none; /* Elimina cualquier sombra */
-  letter-spacing: 0.3px; /* Aumenta ligeramente el espaciado entre letras */
-  background-position: left bottom; /* Parte del efecto de fondo animado */
+  background: none;
+  color: #18bc9c;
+  transform: translateY(-2px);
+  box-shadow: none;
+  letter-spacing: 0.3px;
+  background-position: left bottom;
 }
 
-/* Pseudo-elemento ::after para crear un efecto de subrayado animado en los enlaces del menú */
 .menu_bar ul li a::after {
-  content: ""; /* Necesario para que el pseudo-elemento se genere */
-  position: absolute; /* Posicionamiento absoluto respecto al enlace (<a>) */
+  content: "";
+  position: absolute;
   left: 0;
-  bottom: -2px; /* Lo posiciona ligeramente por debajo del texto del enlace */
-  width: 100%; /* Ancho completo del enlace */
-  height: 2px; /* Altura del subrayado */
-  background: #2c3e50; /* Color inicial del subrayado (oscuro) */
-  transform: scaleX(0); /* Inicia invisible (escalado horizontalmente a 0) */
-  transition: transform 0.3s ease; /* Transición para la animación de escala */
-  transform-origin: right; /* La animación de escalado se origina desde la derecha */
+  bottom: -2px;
+  width: 100%;
+  height: 2px;
+  background: #2c3e50;
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+  transform-origin: right;
 }
 
-/* Estilos para el subrayado animado en el estado hover del enlace */
 .menu_bar ul li a:hover::after {
-  transform: scaleX(1); /* Hace visible el subrayado (escala completa) */
-  transform-origin: left; /* La animación ahora se origina desde la izquierda, creando un efecto de barrido */
-  background: #18bc9c; /* Cambia el color del subrayado al verde distintivo */
+  transform: scaleX(1);
+  transform-origin: left;
+  background: #18bc9c;
 }
 
-/* Estilos para el enlace de menú activo (definición 1) */
 .menu_bar ul li a.active {
-  background-color: #2c3e50; /* Fondo oscuro */
-  color: #18bc9c; /* Texto verde distintivo */
-  box-shadow: 0 3px 12px rgba(44, 62, 80, 0.4); /* Sombra */
-  border-left: 3px solid #18bc9c; /* Borde izquierdo verde */
+  color: #18bc9c;
+  font-weight: 600;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
 }
 
-/* Estilos para el subrayado del enlace de menú activo */
 .menu_bar ul li a.active::after {
-  transform: scaleX(1); /* Subrayado visible */
-  background: #18bc9c; /* Subrayado verde */
-}
-
-/* Estilos para el enlace de menú activo (definición 2 - esta anula/complementa la anterior y parece ser la final) */
-.menu_bar ul li a.active {
-  color: #18bc9c; /* Texto verde distintivo */
-  font-weight: 600; /* Texto en negrita */
-  border: none; /* 🔄 Elimina cualquier borde (Comentario original del usuario) */
-  outline: none; /* 🔄 Elimina contorno si se queda después del clic (Comentario original del usuario) */
-  box-shadow: none; /* 🔄 Elimina sombra si hay (Comentario original del usuario) */
-  background: transparent; /* 🔄 Asegura que no haya fondo (Comentario original del usuario) */
+  transform: scaleX(1);
+  background: #18bc9c;
 }
 
 /* ============== ASIDE FIXED ============== */
-/* Estilos para la barra lateral (sidebar) */
 .layout {
-  /* Contenedor que envuelve el sidebar y el main-content */
-  display: flex; /* Habilita Flexbox para el layout principal */
-  min-height: calc(
-    100vh - 140px
-  ); /* Altura mínima: 100% de la altura de la ventana menos 140px (posiblemente para header + menu_bar)
-                                      NOTA: Header (120px) + Menu Bar (22px) = 142px. Este cálculo podría necesitar ajuste. */
+  display: flex;
+  min-height: calc(100vh - 142px);
 }
 
 aside.sidebar {
-  /* El tag 'aside' con clase 'sidebar' */
-  width: 200px; /* Ancho fijo de la barra lateral */
-  background: #2c3e50; /* Color de fondo oscuro */
-  color: white; /* Color de texto blanco */
-  padding: 2px; /* Padding interno mínimo */
-  position: fixed; /* Fija la barra lateral */
-  top: 140px; /* Posicionada debajo del header (120px) y menu_bar (22px). Ajuste con respecto a `body padding-top` y `min-height` de `.layout`. */
+  width: 200px;
+  background: #2c3e50;
+  color: white;
+  padding: 2px;
+  position: fixed;
+  top: 142px;
   left: 0;
-  bottom: 0; /* Ocupa toda la altura restante de la ventana */
-  overflow-y: auto; /* Habilita el scroll vertical si el contenido excede la altura */
-  z-index: 100; /* z-index para el sidebar */
-  border-right: 2px solid #18bc9c; /* Borde derecho verde distintivo */
+  bottom: 0;
+  overflow-y: auto;
+  z-index: 100;
+  border-right: 2px solid #18bc9c;
 }
 
-/* Estilos para el título (h3) dentro de la barra lateral */
 aside.sidebar h3 {
-  margin-bottom: 12px; /* Margen inferior */
-  font-weight: 600; /* Texto en negrita */
-  font-size: 1.05em; /* Tamaño de fuente (Aprox. 14.7px) */
-  text-align: center; /* Centra el texto */
-  padding-top: 10px; /* Padding superior */
+  margin-bottom: 12px;
+  font-weight: 600;
+  font-size: 1.05em;
+  text-align: center;
+  padding-top: 10px;
 }
 
-/* Estilos para la lista (ul) dentro de la barra lateral */
 aside.sidebar ul {
-  list-style: none; /* Elimina viñetas */
-  padding: 0; /* Elimina padding por defecto */
+  list-style: none;
+  padding: 0;
 }
 
-/* Estilos para los ítems de lista (li) dentro de la barra lateral */
 aside.sidebar ul li {
-  margin-bottom: 8px; /* Margen inferior entre ítems */
-  padding: 8px; /* Padding interno */
-  border-radius: 6px; /* Bordes redondeados */
-  cursor: pointer; /* Cambia el cursor a una mano */
-  transition: background 0.2s; /* Transición suave para el color de fondo */
-  font-size: 0.857em; /* Tamaño de fuente (Aprox. 12px) */
+  margin-bottom: 8px;
+  padding: 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-size: 0.857em;
 }
 
-/* Estilos para el ítem de lista activo o en estado hover dentro de la barra lateral */
 aside.sidebar ul li.active,
 aside.sidebar ul li:hover {
-  background: #18bc9c; /* Color de fondo verde distintivo */
-  color: #fff; /* Color de texto blanco */
+  background: #18bc9c;
+  color: #fff;
 }
 
-/* Estilos para la barra de scroll del sidebar (navegadores Webkit como Chrome, Safari) */
 aside.sidebar::-webkit-scrollbar {
-  width: 5px; /* Ancho de la barra de scroll */
+  width: 5px;
 }
 aside.sidebar::-webkit-scrollbar-track {
-  background: #2c3e50; /* Color del "camino" de la barra de scroll */
+  background: #2c3e50;
 }
 aside.sidebar::-webkit-scrollbar-thumb {
-  background-color: #18bc9c; /* Color de la "manija" de la barra de scroll */
-  border-radius: 10px; /* Bordes redondeados para la manija */
+  background-color: #18bc9c;
+  border-radius: 10px;
 }
 
 /* ============== MAIN CONTENT ============== */
-/* Estilos para el contenedor del contenido principal de la página */
 .main-content {
-  flex-grow: 1; /* Permite que esta sección ocupe el espacio restante en .layout */
-  padding: 0px; /* Sin padding por defecto; se maneja por contenedores internos o vistas específicas */
-  margin-left: 200px; /* Margen izquierdo para dejar espacio al sidebar fijo. Ajustado de 166px para coincidir con width: 200px de aside.sidebar. */
-  overflow-x: auto; /* Scroll horizontal si el contenido es más ancho que el contenedor */
-  min-height: calc(
-    100vh - 140px
-  ); /* Altura mínima para ocupar el espacio visible restante.
-                                      NOTA: Debería ser 142px para header+menu_bar si esas son las alturas fijas. */
+  flex-grow: 1;
+  padding: 0px;
+  margin-left: 200px;
+  overflow-x: auto;
+  min-height: calc(100vh - 142px);
 }
 
 /* ============== COMPONENTES ============== */
-/* ----- Contenedor de Página Genérico ----- */
-/* Este contenedor se usa para dar un padding general a las diferentes vistas/páginas */
 .container_page {
-  padding: 30px 5%; /* Padding superior/inferior de 30px, padding lateral del 5% del ancho */
+  padding: 20px 3%;
 }
 
-/* ----- Contenedor de Selectores (Filtros) ----- */
-/* Usado, por ejemplo, en la vista de coberturas para los filtros de año, unidad, mes, etc. */
-.container_select {
-  background-color: #2c3e50; /* Fondo oscuro */
-  padding: 12px 20px; /* Padding interno */
-  border-radius: 10px; /* Bordes redondeados */
-  color: white; /* Color de texto blanco */
-  display: flex; /* Habilita Flexbox */
-  flex-wrap: nowrap; /* Los elementos no se ajustarán a una nueva línea. Puede causar desbordamiento en pantallas pequeñas. */
-  gap: 7px; /* Espacio entre los elementos hijos directos */
-  justify-content: space-between; /* Distribuye el espacio entre los elementos */
-  /* flex-direction: row; Es el valor por defecto para flex */
-  /* align-content: stretch; Relevante si flex-wrap es 'wrap' y hay múltiples líneas */
-  align-items: center; /* Centra verticalmente los elementos hijos */
-}
-
-/* ----- Sección Principal de la Página de Inicio (index.html) ----- */
 .main {
-  /* Clase usada para el contenido principal en index.html */
-  text-align: center; /* Centra el texto de sus hijos */
-  padding: 60px 10px 386px; /* Padding: 60px arriba, 10px a los lados, 386px abajo.
-                               El padding inferior tan grande es inusual y podría ser un error o para un efecto específico. */
-  background-color: #ecf0f1; /* Color de fondo claro */
-  height: auto; /* La altura se ajusta al contenido */
+  text-align: center;
+  padding: 40px 10px 40px;
+  background-color: #ecf0f1;
+  height: auto;
 }
-/* ----- Contenedor de Grid Genérico ----- */
+
 .grid_container {
-  /* Usado en la vista de coberturas, envuelve .cards_grid */
-  display: grid; /* Probablemente para un layout de CSS Grid, aunque sin grid-template-columns/rows aquí */
-  gap: 20px; /* Espacio entre los elementos del grid */
-  margin-top: 20px; /* Margen superior */
+  display: grid;
+  gap: 20px;
+  margin-top: 10px;
 }
 
-/* ----- Grid de Tarjetas (usado en coberturas.html para los gráficos radar) ----- */
+/* --- REVERTIDO A AUTO-FIT PARA CARDS_GRID --- */
 .cards_grid {
-  display: grid; /* Habilita CSS Grid */
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(250px, 1fr)
-  ); /* Crea columnas responsivas */
-  gap: 20px; /* Espacio entre las tarjetas */
-  margin-top: 30px; /* Margen superior */
+  display: grid;
+  /* Las tarjetas tienen un width de 280px (desde JS) + padding de 15px*2 = 310px.
+     minmax(300px, 1fr) podría ser un buen punto de partida.
+     O, si el 'transform: scale(0.83)' está activo para las cards de cobertura,
+     el tamaño visual es más pequeño (~257px), entonces minmax(250px, 1fr) sería apropiado.
+     Por ahora, usaré un valor intermedio, puedes ajustarlo según el tamaño visual final de tus .card */
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0px;
+  margin-top: 10px;
 }
 
-/* ----- Estilos para Tarjetas Individuales (usadas en .cards_grid) ----- */
 .card {
-  background: white; /* Fondo blanco */
-  border-radius: 12px; /* Bordes redondeados */
-  padding: 20px; /* Padding interno */
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1); /* Sombra sutil */
-  transition: transform 0.3s ease, box-shadow 0.3s ease; /* Transiciones suaves para efectos */
-  border: 1px solid rgba(0, 0, 0, 0.05); /* Borde muy sutil */
-  position: relative; /* Para posicionamiento de elementos hijos absolutos si es necesario */
+  background: white;
+  border-radius: 12px;
+  padding: 15px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  position: relative;
+  /* Si quieres que las tarjetas tengan un tamaño fijo y que el grid se ajuste,
+     puedes quitar el scale o ajustarlo. Si lo quitas, el minmax del grid debe
+     considerar el ancho total de la tarjeta (JS width + padding CSS). */
   transform: scale(
     0.83
-  ); /* Reduce el tamaño de la tarjeta al 83%. Esto puede ser intencional o un resto de pruebas. */
-  transform-origin: center; /* La transformación de escala se origina desde el centro de la tarjeta. */
+  ); /* Mantenido de tu CSS anterior para consistencia, ajústalo si es necesario */
+  transform-origin: center;
 }
-
-/* Estilo hover para las tarjetas .card */
 .card:hover {
-  transform: translateY(
-    -5px
-  ); /* Mueve la tarjeta 5px hacia arriba.
-                                 NOTA: Esto ANULA el 'transform: scale(0.83)' anterior.
-                                 Si se desea mantener la escala, se debe incluir: scale(0.83) translateY(-5px) */
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15); /* Sombra más pronunciada en hover */
+  transform: scale(0.83) translateY(-5px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
 }
 
-/* ----- Tarjeta Principal (usada en index.html, diferente de .card) ----- */
+.card-title {
+  text-align: center;
+  margin-bottom: 10px;
+  font-size: 0.9em;
+}
+.card-title h3 {
+  margin: 0 0 3px 0;
+  font-weight: 600;
+}
+.card-title small {
+  font-size: 0.85em;
+  color: #555;
+}
+.promedio {
+  text-align: center;
+  margin-top: 15px; /* Aumentamos el margen superior para mejor separación del gráfico radar */
+  padding: 10px; /* Añadimos padding interno */
+  background-color: #f8f9fa; /* Un fondo muy sutil para diferenciarlo ligeramente de la tarjeta */
+  border-radius: 6px; /* Bordes redondeados, consistentes con otros elementos */
+  font-weight: bold;
+  font-size: 0.9em; /* Tamaño de fuente base para la etiqueta "Cobertura:" */
+  color: #495057; /* Un color de texto un poco más suave para la etiqueta */
+  border-top: 1px solid #dee2e6; /* Un borde superior sutil para separarlo del gráfico */
+  line-height: 1.5; /* Mejoramos la altura de línea para el texto */
+}
+
+.promedio strong {
+  color: #18bc9c; /* Usamos uno de los colores temáticos (#18bc9c) para el valor del promedio */
+  font-size: 1.2em; /* Hacemos el valor del promedio un poco más grande y destacado */
+  font-weight: 700; /* Aseguramos que el valor sea bien legible y destacado */
+  margin-left: 6px; /* Un pequeño espacio entre la etiqueta "Cobertura:" y el valor */
+}
+
 .card_prin {
-  /* Clase para una tarjeta destacada, probablemente en la página de inicio */
-  background-color: #34495e; /* Fondo oscuro */
-  color: white; /* Texto blanco */
-  padding: 20px; /* Padding interno */
-  border-radius: 10px; /* Bordes redondeados */
-  margin: 20px auto; /* Margen vertical de 20px, centrado horizontalmente */
-  width: 80%; /* Ancho del 80% del contenedor padre */
+  background-color: #34495e;
+  color: white;
+  padding: 20px;
+  border-radius: 10px;
+  margin: 20px auto;
+  width: 80%;
 }
-
-/* Título (h4) dentro de .card_prin */
 .card_prin h4 {
-  margin-bottom: 10px; /* Margen inferior */
-  color: #f39c12; /* Color naranja para destacar */
-  font-size: 1.143em; /* Aprox. 16px */
+  margin-bottom: 10px;
+  color: #f39c12;
+  font-size: 1.143em;
 }
-
-/* Párrafo (p) dentro de .card_prin */
 .card_prin p {
-  line-height: 1.6; /* Interlineado para mejorar legibilidad */
-  font-size: 0.929em; /* Aprox. 13px */
+  line-height: 1.6;
+  font-size: 0.929em;
 }
 
-/* ----- Estilos Generales para Etiquetas de Formulario (<label>) ----- */
 label {
-  font-weight: 600; /* Texto en negrita */
-  font-size: 0.929em; /* Aprox. 13px */
+  font-weight: 600;
+  font-size: 0.929em;
 }
-
-/* ----- Estilos Generales para Selectores Desplegables (<select>) ----- */
 select {
-  padding: 5px; /* Padding interno */
-  border-radius: 5px; /* Bordes redondeados */
-  border: 1px solid #ccc; /* Borde gris claro */
-  font-size: 0.7em; /* Tamaño de fuente muy pequeño (Aprox. 9.8px). Puede ser difícil de leer/usar. */
+  padding: 5px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  font-size: 0.8em;
 }
 
-/* ----- Contenedor Genérico para Gráficos (puede ser Chart.js u otros) ----- */
-.chart-container {
-  width: 100%; /* Ocupa todo el ancho disponible */
-  max-width: 900px; /* Ancho máximo para el contenedor del gráfico */
-  margin: 40px auto; /* Margen vertical de 40px, centrado horizontalmente */
-}
-
-/* ----- Contenedor Específico para Gráficos D3.js ----- */
 .chart-container-d3 {
-  overflow: visible; /* Permite que elementos (como tooltips) se muestren fuera de los límites del SVG si es necesario */
-  margin: 2rem auto; /* Margen vertical de 2rem (aprox. 28px si 1rem=14px), centrado horizontalmente */
-  min-height: 490px; /* Altura mínima para el contenedor del gráfico */
+  overflow: visible;
+  margin: 1rem auto;
+  min-height: 300px;
 }
-
-/* ----- Estilos para Ejes de Gráficos D3 (.axis) ----- */
-.axis text {
-  /* Estilos para el texto de los ticks (marcas) en los ejes */
+.chart-container-d3 .axis text {
   font-family: "Montserrat", sans-serif;
-  font-size: 0.857em; /* Aprox. 12px */
-  fill: #2c3e50; /* Color del texto oscuro */
+  font-size: 0.75em;
+  fill: #2c3e50;
 }
-.axis path, /* La línea principal del eje (dominio) */
-.axis line {
-  /* Las líneas de los ticks */
-  stroke: #bdc3c7; /* Color gris claro para las líneas */
-  shape-rendering: crispEdges; /* Intenta renderizar las líneas de forma nítida, sin antialiasing */
+.chart-container-d3 .axis path,
+.chart-container-d3 .axis line {
+  stroke: #bdc3c7;
+  shape-rendering: crispEdges;
 }
-
-/* ----- Estilos para Barras de Gráficos D3 (.bar) ----- */
-.bar {
-  /* Clase para las barras en un gráfico de barras */
-  transition: all 0.3s ease; /* Transición suave para todas las propiedades animables */
-  rx: 4px; /* Radio horizontal para bordes redondeados de las barras (si son <rect>) */
-  ry: 4px; /* Radio vertical para bordes redondeados */
+.chart-container-d3 .label .bullet {
+  font-size: 1.5em;
+}
+.chart-container-d3 .label .label-text {
+  font-size: 0.9em;
+  fill: #333;
 }
 
-/* ----- Estilos para Etiquetas de Datos en Gráficos D3 (.label) ----- */
-.label {
-  /* Usado para mostrar valores u otra información directamente en el gráfico */
-  font-family: "Montserrat", sans-serif;
-  font-size: 0.714em; /* Aprox. 10px */
-  fill: #2c3e50; /* Color del texto oscuro */
-  font-weight: 500; /* Peso de fuente medio */
-  pointer-events: none; /* Las etiquetas no interceptarán eventos del mouse */
-  user-select: none; /* El texto de las etiquetas no será seleccionable */
-}
-
-/* ----- Panel de Detalles Fijo (ID #detalleInfo, usado en Coberturas) ----- */
 #detalleInfo {
-  /* Estilo para un panel de información detallada */
-  background-color: #2c3e50ee; /* Fondo oscuro con opacidad (ee -> 93% opacidad aprox) */
-  color: white; /* Texto blanco */
-  padding: 20px; /* Padding interno */
-  border-radius: 10px; /* Bordes redondeados */
-  position: fixed; /* Posicionamiento fijo en la ventana */
-  bottom: 20px; /* A 20px del borde inferior */
-  left: 20px; /* A 20px del borde izquierdo */
-  width: 300px; /* Ancho fijo */
-  display: none; /* Inicia oculto (se muestra con JavaScript) */
-  z-index: 999; /* Alto z-index para estar sobre la mayoría de los elementos */
-  font-size: 0.857em; /* Aprox. 12px */
+  background-color: #2c3e50ee;
+  color: white;
+  padding: 15px;
+  border-radius: 8px;
+  position: absolute;
+  bottom: 15px;
+  left: 220px;
+  width: 280px;
+  display: none;
+  z-index: 999;
+  font-size: 0.8em;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
 }
-
-/* Estilo para valores resaltados dentro de #detalleInfo */
+#detalleInfo h1#tituloDetalle {
+  margin-top: 0;
+  margin-bottom: 8px;
+  font-size: 1.1em;
+  border-bottom: 1px solid #4f657d;
+  padding-bottom: 5px;
+  color: #fff;
+}
+#detalleInfo p#textoDetalle ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+#detalleInfo p#textoDetalle li {
+  margin-bottom: 4px;
+  line-height: 1.4;
+}
+#detalleInfo .grupo-edad {
+  font-weight: bold;
+  display: block;
+  margin-bottom: 8px;
+  font-size: 1em;
+}
+#detalleInfo .bullet {
+  margin-right: 5px;
+}
 .valor_detalle {
-  color: #f1c40f; /* Color amarillo para destacar */
-  font-weight: bold; /* Texto en negrita */
+  color: #f1c40f;
+  font-weight: bold;
 }
 
-/* ----- Tooltip para Gráficos (clase .chart-tooltip) ----- */
-/* Esta es una segunda definición para .chart-tooltip.
-   La primera definición de .chart-tooltip (si existiera antes en el flujo del CSS original)
-   sería complementada o parcialmente sobreescrita por esta. */
 .chart-tooltip {
-  backdrop-filter: blur(
-    3px
-  ); /* Efecto de desenfoque para el fondo detrás del tooltip (compatibilidad variable en navegadores) */
-  border: 2px solid #18bc9c !important; /* Borde verde distintivo. '!important' se usa para asegurar que esta regla prevalezca.
-                                            Se debe usar con precaución, ya que dificulta la sobreescritura posterior. */
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); /* Sombra */
-  /* Otras propiedades como position, background, color, padding, etc., se definen
-     en la instancia del tooltip en el JS o en una clase más genérica si esta es una variación. */
+  backdrop-filter: blur(3px);
+  border: 2px solid #18bc9c !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
-
-/* ----- Contenedor de Tooltip Alternativo (.tooltip-box) ----- */
 .tooltip-box {
-  /* Un estilo diferente para un tooltip o caja de información */
-  background: #2c3e50; /* Fondo oscuro */
-  padding: 12px; /* Padding interno */
-  border-radius: 8px; /* Bordes redondeados */
-  border: 2px solid #18bc9c; /* Borde verde distintivo */
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); /* Sombra */
+  background: #2c3e50;
+  padding: 12px;
+  border-radius: 8px;
+  border: 2px solid #18bc9c;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
-
-/* Estilo para valores destacados, posiblemente dentro de .tooltip-box u otros contextos */
+.tooltip-header {
+  margin-bottom: 10px;
+}
 .valor-destacado {
-  color: #f1c40f; /* Color amarillo para destacar */
-  font-size: 1.143em; /* Aprox. 16px */
-  font-weight: 700; /* Texto en negrita */
+  color: #f1c40f;
+  font-size: 1.143em;
+  font-weight: 700;
 }
 
-/* ============== TIPOGRAFÍA (Sección .main) ============== */
-/* Estilos tipográficos específicos para la sección con clase .main (usada en index.html) */
 .main h2 {
-  font-size: 2.4em; /* Aprox. 33.6px */
-  color: #2c3e50; /* Color oscuro */
+  font-size: 2.4em;
+  color: #2c3e50;
 }
 .main h3 {
-  font-size: 1.4em; /* Aprox. 19.6px */
-  color: #18bc9c; /* Color verde distintivo */
+  font-size: 1.4em;
+  color: #18bc9c;
 }
 .main hr {
-  /* HR específico dentro de .main */
-  background-color: #18bc9c; /* Color verde */
-  width: 100px; /* Ancho fijo */
-  height: 3px; /* Altura aumentada */
-  margin: 20px auto; /* Margen vertical de 20px, centrado horizontalmente */
+  background-color: #18bc9c;
+  width: 100px;
+  height: 3px;
+  margin: 20px auto;
 }
 
 /* ============== TABS ============== */
-/* Estilos para los contenedores de pestañas (usados para filtros de año/mes) */
 nav.tabs,
 nav.tabs-months {
-  margin-bottom: 5px; /* Margen inferior */
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
 }
-
-/* Estilos para la lista de pestañas */
+.tab-title {
+  margin-right: 10px;
+  font-weight: 600;
+  font-size: 0.95em;
+  color: #2c3e50;
+}
 .tab-list {
-  display: flex; /* Habilita Flexbox */
-  list-style: none; /* Elimina viñetas */
-  padding: 0; /* Elimina padding por defecto */
+  display: flex;
+  list-style: none;
+  padding: 0;
+  flex-grow: 1;
+  flex-wrap: nowrap;
 }
-
-/* Estilos para los ítems individuales de las pestañas */
+.tab-list-scrollable {
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: thin;
+  scrollbar-color: #18bc9c #34495e;
+}
+.tab-list-scrollable::-webkit-scrollbar {
+  height: 6px;
+}
+.tab-list-scrollable::-webkit-scrollbar-track {
+  background: #34495e;
+  border-radius: 3px;
+}
+.tab-list-scrollable::-webkit-scrollbar-thumb {
+  background-color: #18bc9c;
+  border-radius: 3px;
+}
 .tab-list li {
-  margin-right: 3px; /* Margen a la derecha de cada pestaña */
-  padding: 2px 9px; /* Padding interno */
-  border-radius: 6px 6px 0 0; /* Bordes redondeados solo en la parte superior, para efecto de pestaña */
-  background: #ecf0f1; /* Color de fondo para pestañas inactivas */
-  cursor: pointer; /* Cursor de mano */
-  transition: background 0.2s; /* Transición para el color de fondo */
-  font-size: 0.9em; /* Aprox. 12.6px */
+  margin-right: 3px;
+  padding: 4px 12px;
+  border-radius: 6px 6px 0 0;
+  background: #ecf0f1;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  font-size: 0.85em;
+  color: #34495e;
+  border: 1px solid #bdc3c7;
+  border-bottom: none;
+  white-space: nowrap;
 }
-
-/* Estilos para la pestaña activa */
+.tab-list li:hover {
+  background: #bdc3c7;
+  color: #2c3e50;
+}
 .tab-list li.active {
-  background: #18bc9c; /* Color de fondo verde distintivo */
-  color: white; /* Texto blanco */
+  background: #18bc9c;
+  color: white;
+  font-weight: 600;
+  border-color: #18bc9c;
 }
 
 /* ============== RESPONSIVE ============== */
-/* ----- Estilos para Tablets y Pantallas Medianas (hasta 768px de ancho) ----- */
 @media (max-width: 768px) {
   body {
-    padding-top: 0; /* Elimina el padding superior ya que el header/menu no serán fijos */
-    font-size: 13px; /* Reduce ligeramente el tamaño de fuente base */
+    padding-top: 0;
+    font-size: 13px;
   }
-
   .encabezado,
   .menu_bar {
-    /* Header y barra de menú dejan de ser fijos y se comportan como bloques normales */
-    position: relative; /* Cambia de 'fixed' a 'relative' */
-    height: auto; /* Altura se ajusta al contenido */
-    /* top: 0; o top: auto; implícito con position: relative */
-  }
-  /* No es necesario .menu_bar { top:0; } si es relative */
-
-  .layout {
-    /* El layout principal (sidebar + main-content) se apila */
-    flex-direction: column;
-    min-height: auto; /* Altura mínima se ajusta al contenido */
-    margin-top: 20px; /* Margen superior para separar del header/menu que ahora están en el flujo normal */
-  }
-
-  aside.sidebar {
-    /* La barra lateral deja de ser fija */
     position: relative;
-    top: auto; /* Resetea 'top' */
-    width: 100%; /* Ocupa todo el ancho disponible */
-    height: auto; /* Altura se ajusta al contenido */
-    max-height: 200px; /* Altura máxima, con scroll si es necesario */
-    margin: 20px 0 0; /* Margen (20px arriba, 0 a los lados, 0 abajo - podría ser 20px 0 para uniformidad) */
-    border-right: none; /* Elimina el borde derecho ya que no es más una barra lateral fija */
+    height: auto;
   }
-
+  .menu_bar {
+    top: 0;
+  }
+  .layout {
+    flex-direction: column;
+    min-height: auto;
+    margin-top: 0;
+  }
+  aside.sidebar {
+    position: relative;
+    top: auto;
+    width: 100%;
+    height: auto;
+    max-height: 200px;
+    margin: 0 0 15px 0;
+    border-right: none;
+  }
   .main-content {
-    /* Contenido principal ocupa todo el ancho sin margen izquierdo */
     margin-left: 0;
-    padding: 20px; /* Restaura un padding general para el contenido en mobile */
-    min-height: auto; /* Altura mínima se ajusta al contenido */
+    padding: 15px;
+    min-height: auto;
   }
-
   .menu_bar ul {
-    /* Los ítems de la barra de menú se pueden ajustar en múltiples líneas */
     flex-wrap: wrap;
-    gap: 10px; /* Espacio entre ítems ajustados */
+    gap: 8px;
+    justify-content: flex-start;
+    padding: 5px 10px;
   }
-
+  .menu_bar ul li a {
+    padding: 5px 10px;
+  }
   .encabezado {
-    /* Ajustes específicos para .encabezado en este breakpoint */
-    padding: 15px; /* Aumenta el padding */
-    flex-direction: column; /* Apila los elementos internos (logo y título) */
-    text-align: center; /* Centra el texto de los elementos apilados */
+    padding: 10px;
+    flex-direction: row;
+    justify-content: space-between;
   }
   .encabezado .titulo {
-    margin-left: 0; /* Elimina el margen izquierdo del título */
-    margin-top: 15px; /* Añade margen superior al título */
+    text-align: right;
+  }
+  .titulo h1 {
+    font-size: 1.1em;
+  }
+  .titulo h2 {
+    font-size: 0.8em;
   }
 
-  .container_select {
-    /* Contenedor de selectores se apila */
+  nav.tabs,
+  nav.tabs-months {
     flex-direction: column;
-    /* flex-wrap: wrap; ya está implícito si se apila y los elementos necesitan espacio */
+    align-items: flex-start;
+  }
+  .tab-title {
+    margin-bottom: 5px;
+  }
+  .tab-list {
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 5px;
+  }
+  .tab-list li {
+    font-size: 0.8em;
+    padding: 5px 8px;
   }
 
   .main h2 {
-    font-size: 2.5em;
-  } /* Ajustar tamaños de fuente en .main */
+    font-size: 2em;
+  }
   .main h3 {
-    font-size: 1.714em;
+    font-size: 1.5em;
   }
 
   #detalleInfo {
-    /* Panel de detalles se ajusta para ocupar más ancho y fijarse abajo */
     width: 90%;
-    left: 5% !important; /* Forzar posición con !important. Usar con precaución. */
+    left: 5%;
+    right: 5%;
     bottom: 10px;
-    top: auto !important; /* Forzar posición. */
+    top: auto;
+    font-size: 0.75em;
+    max-height: 40vh;
+    overflow-y: auto;
+    position: fixed;
   }
 
-  /* Estas clases no estaban definidas antes en el CSS global, pueden ser específicas
-     de algún componente o restos de pruebas. */
-  .label-text {
-    font-size: 0.714em;
+  /* .cards_grid para tabletas ya no necesita grid-template-columns: repeat(2, 1fr); 
+     porque el auto-fit se encargará. Se puede ajustar el gap si es necesario. */
+  .cards_grid {
+    /* grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));  DEJAREMOS QUE EL AUTO-FIT BASE FUNCIONE */
+    gap: 15px;
   }
-  .label-bg {
-    width: 50px !important;
-    height: 20px !important;
+  .card {
+    transform: scale(1);
   }
-  /* #detalleInfo se repite aquí, la definición anterior ya incluye estos estilos.
-     Esta es una repetición.
+  .card:hover {
+    transform: translateY(-3px);
+  }
+  .chart-container-d3 {
+    min-height: 220px;
+  }
+}
+
+/* Se eliminan las media queries específicas para .cards_grid de (min-width: 768px) y (min-width: 1200px)
+   ya que repeat(auto-fit, minmax(...)) manejará las columnas. */
+
+/* MEDIA QUERY PARA MÓVILES PEQUEÑOS (max-width: 480px) */
+@media (max-width: 480px) {
+  body {
+    font-size: 12px;
+  }
+  aside.sidebar {
+    max-height: 150px;
+    padding: 10px;
+  }
+  aside.sidebar h3 {
+    font-size: 1.143em;
+  }
+  .main h2 {
+    font-size: 1.8em;
+  }
+  .main h3 {
+    font-size: 1.3em;
+  }
+  .card {
+    padding: 10px;
+    transform: scale(1);
+  }
   #detalleInfo {
-    width: 90%;
-    left: 5% !important; / * Forzar posición * /
-    bottom: 10px;
-    top: auto !important;
+    font-size: 0.7em;
+    padding: 10px;
   }
-  */
-} /* Cierre de @media (max-width:768px) */
+  .tab-list li {
+    font-size: 0.75em;
+    padding: 4px 6px;
+  }
+  .tab-title {
+    font-size: 0.9em;
+  }
 
-/* ============== ESTILOS ADICIONALES (Canales Endémicos, Histórico) ============== */
-/* Estos estilos estaban al final del CSS original, después del primer bloque @media.
-   Los coloco aquí manteniendo su posición relativa. */
+  /* .cards_grid para móviles pequeños (auto-fit se encarga, podría ser 1 columna) */
+  .cards_grid {
+    /* grid-template-columns: 1fr; Ya cubierto por el auto-fit */
+    gap: 10px;
+  }
+  .chart-container-d3 {
+    min-height: 200px;
+  }
+}
 
-/* Estilos adicionales específicos para canales endémicos */
+/* ESTILOS ADICIONALES (Canales Endémicos, Histórico, etc. se mantienen igual) */
 .leyenda-zonas {
-  /* Contenedor para la leyenda de zonas en el gráfico de canales endémicos */
-  display: flex; /* Habilita Flexbox */
-  gap: 15px; /* Espacio entre los ítems de la leyenda */
-  margin: 20px auto; /* Margen vertical de 20px, centrado horizontalmente */
-  justify-content: center; /* Centra los ítems horizontalmente */
-  flex-wrap: wrap; /* Permite que los ítems se ajusten en múltiples líneas */
-  max-width: 800px; /* Ancho máximo para el contenedor de la leyenda */
-}
-
-.zona-item {
-  /* Ítems individuales de la leyenda de zonas */
-  padding: 8px 12px; /* Padding interno */
-  border-radius: 6px; /* Bordes redondeados */
-  display: flex; /* Habilita Flexbox para alinear el color y el texto */
-  align-items: center; /* Centra verticalmente el color y el texto */
-  font-size: 0.9em; /* Tamaño de fuente */
-  border: 1px solid rgba(0, 0, 0, 0.1); /* Borde sutil */
-  background-color: white; /* Fondo blanco */
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); /* Sombra ligera */
-}
-
-.zona-color {
-  /* El círculo de color en cada ítem de la leyenda */
-  width: 12px; /* Ancho del círculo */
-  height: 12px; /* Alto del círculo */
-  border-radius: 50%; /* Lo hace circular */
-  margin-right: 8px; /* Margen a la derecha, separándolo del texto */
-  display: inline-block; /* Para que se comporte como un bloque pero fluya con el texto */
-}
-
-/* ----- Encabezado de Gráfico (usado en canales_endemicos.html) ----- */
-/* NOTA: La clase .chart-header ya fue definida antes. Esta es una tercera definición.
-   Si el propósito es diferente, se debería usar una clase más específica o anidar el selector.
-   Si es el mismo, es redundante. Los estilos internos son idénticos a la definición anterior. */
-.chart-header {
-  text-align: center; /* Centra el texto */
-  margin-bottom: 15px; /* Margen inferior */
-}
-
-.chart-header h3 {
-  /* Título dentro de .chart-header */
-  color: #2c3e50; /* Color oscuro */
-  font-weight: 600; /* Texto en negrita */
-  margin-bottom: 5px; /* Margen inferior */
-}
-
-.chart-header p {
-  /* Párrafo (subtítulo/descripción) dentro de .chart-header */
-  color: #7f8c8d; /* Color gris */
-  font-size: 0.9em; /* Tamaño de fuente */
-}
-
-/* Estilos básicos para el contenedor del gráfico histórico. Mover a mystyle.css preferiblemente */
-/* NOTA: Esta es una segunda aparición del bloque de comentarios y estilos para .historical-chart-container y sus hijos.
-   La primera aparición estaba más arriba. Esto es una repetición. */
-.historical-chart-container {
-  margin-top: 30px;
-  padding: 25px;
-  background-color: #ffffff; /* Fondo blanco para contraste */
-  border-radius: 10px; /* Bordes redondeados consistentes */
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); /* Sombra más pronunciada */
-  border: 1px solid #dee2e6; /* Borde sutil */
-}
-
-.historical-chart-header {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid #e9ecef; /* Línea divisoria */
+  gap: 15px;
+  margin: 20px auto;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 800px;
 }
-
-#historicalChartTitle {
-  color: #2c3e50; /* Color de título oscuro */
-  font-size: 1.3em; /* Tamaño de fuente ligeramente mayor */
-  font-weight: 600;
-  /* margin: 0; fue añadido en una versión anterior, aquí no está, respetando el original que me pasaste. */
-}
-
-#closeHistoricalChart {
-  background-color: #dc3545; /* Rojo para cerrar */
-  color: white;
-  border: none;
-  padding: 10px 18px;
+.zona-item {
+  padding: 8px 12px;
   border-radius: 6px;
-  cursor: pointer;
+  display: flex;
+  align-items: center;
   font-size: 0.9em;
-  transition: background-color 0.2s ease;
-  /* font-weight: 500; fue añadido en una versión anterior. */
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background-color: white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
-#closeHistoricalChart:hover {
-  background-color: #c82333;
-}
-
-/* NOTA: La clase .slider-container se define dos veces con contenido diferente.
-   Esta es la primera definición, que parece ser un contenedor general para el slider. */
-.slider-container {
-  margin-top: 25px;
-  text-align: center;
-  padding: 15px;
-  background-color: #f8f9fa; /* Fondo claro para el slider */
-  border-radius: 8px;
-  border: 1px solid #e9ecef;
-}
-.slider-container label {
-  /* Etiqueta dentro de la primera definición de .slider-container */
-  margin-right: 12px;
-  font-weight: 600;
-  color: #343a40; /* Color de etiqueta oscuro */
-}
-#timeSlider {
-  /* ID del input range. Esta es la primera definición de su estilo. */
-  width: 70%;
-  vertical-align: middle;
-  cursor: pointer;
-}
-#sliderValueLabel {
-  /* ID para la etiqueta del valor del slider. Primera definición. */
-  margin-left: 15px;
-  font-weight: bold;
-  color: #007bff; /* Azul para el valor del slider */
-  min-width: 120px; /* Espacio para el texto */
+.zona-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 8px;
   display: inline-block;
-  background-color: #fff;
-  padding: 5px 10px;
-  border-radius: 5px;
-  border: 1px solid #ced4da;
+}
+.chart-header {
+  text-align: center;
+  margin-bottom: 15px;
+}
+.chart-header h3 {
+  color: #2c3e50;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+.chart-header p {
+  color: #7f8c8d;
   font-size: 0.9em;
 }
-.chart-container-d3 {
-  /*Asegúrate que esta clase en mystyle.css permita la visualización correcta*/
-  /* NOTA: Esta es una tercera definición de .chart-container-d3.
-                         Las anteriores definían overflow, margin, min-height. Esta solo define min-height. */
-  min-height: 350px; /* Altura mínima para el gráfico histórico */
-}
-
-/* NOTA: Esta es una tercera aparición del bloque de estilos para .historical-chart-container y sus hijos.
-   Es una repetición exacta del bloque anterior. */
 .historical-chart-container {
   margin-top: 30px;
   padding: 25px;
@@ -787,7 +710,6 @@ nav.tabs-months {
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
   border: 1px solid #dee2e6;
 }
-
 .historical-chart-header {
   display: flex;
   justify-content: space-between;
@@ -796,14 +718,12 @@ nav.tabs-months {
   padding-bottom: 15px;
   border-bottom: 1px solid #e9ecef;
 }
-
 #historicalChartTitle {
   color: #2c3e50;
   font-size: 1.3em;
   font-weight: 600;
-  margin: 0; /* Aquí sí está el margin: 0; que faltaba en la definición anterior de este ID */
+  margin: 0;
 }
-
 #closeHistoricalChart {
   background-color: #dc3545;
   color: white;
@@ -812,35 +732,31 @@ nav.tabs-months {
   border-radius: 6px;
   cursor: pointer;
   font-size: 0.9em;
-  font-weight: 500; /* Aquí sí está el font-weight: 500; */
+  font-weight: 500;
   transition: background-color 0.2s ease;
 }
 #closeHistoricalChart:hover {
   background-color: #c82333;
 }
-
 .slider-controls {
-  /* Nuevo contenedor para slider y botones. Esta es la primera aparición de .slider-controls. */
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 15px; /* Espacio entre botones y slider */
+  gap: 15px;
   margin-top: 25px;
   padding: 15px;
   background-color: #f8f9fa;
   border-radius: 8px;
   border: 1px solid #e9ecef;
 }
-
 .slider-controls button {
-  /* Estilos para los botones dentro de .slider-controls */
   background-color: #007bff;
   color: white;
   border: none;
   padding: 8px 12px;
   border-radius: 5px;
   cursor: pointer;
-  font-size: 1em; /* O ajusta según el tamaño del ícono/texto */
+  font-size: 1em;
   font-weight: bold;
   transition: background-color 0.2s ease;
 }
@@ -848,36 +764,27 @@ nav.tabs-months {
   background-color: #0056b3;
 }
 .slider-controls button:disabled {
-  /* Estilo para botones deshabilitados */
   background-color: #cccccc;
   cursor: not-allowed;
 }
-
-/* NOTA: Esta es la segunda definición de .slider-container.
-   La primera era un contenedor más general. Esta está anidada dentro de .slider-controls. */
 .slider-container {
-  /* Contenedor solo para la etiqueta y el input range */
   display: flex;
   align-items: center;
-  flex-grow: 1; /* Para que ocupe el espacio disponible */
+  flex-grow: 1;
   justify-content: center;
 }
-
 .slider-container label {
-  /* Etiqueta dentro de la segunda definición de .slider-container */
   margin-right: 12px;
   font-weight: 600;
   color: #343a40;
 }
 #timeSlider {
-  /* Segunda definición de estilo para #timeSlider. */
-  width: 60%; /* Ajustar ancho ya que comparte espacio */
+  width: 60%;
   max-width: 350px;
   vertical-align: middle;
   cursor: pointer;
 }
 #sliderValueLabel {
-  /* Segunda definición de estilo para #sliderValueLabel. */
   margin-left: 15px;
   font-weight: bold;
   color: #007bff;
@@ -890,132 +797,37 @@ nav.tabs-months {
   font-size: 0.9em;
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.075);
 }
-
-/* NOTA: Esta es una cuarta definición de .chart-container-d3.
-   Las anteriores tenían más propiedades o diferentes min-height. */
 .chart-container-d3#historicalChart {
   min-height: 380px;
 }
-/* NOTA: Esta es una quinta definición de .chart-container-d3 (específica para #productividadChart).
-   La primera definición de .chart-container-d3 ya establecía un min-height general de 490px. */
 .chart-container-d3#productividadChart {
   min-height: 500px;
 }
-
-/* NOTA: Esta es una segunda definición de .chart-footer. La primera estaba mucho más arriba.
-   Los estilos son idénticos, por lo que esta es redundante. */
 .chart-footer {
   text-align: center;
   font-size: 0.8em;
   color: #6c757d;
   margin-top: 10px;
 }
-
-/* Estilos para el catálogo de secciones - Mover a mystyle.css preferiblemente */
 .section-catalog {
-  padding: 30px 0; /* Más padding vertical */
-  text-align: center;
-}
-
-.section-catalog h2 {
-  font-size: 1.8em;
-  color: #2c3e50;
-  margin-bottom: 30px; /* Más espacio debajo del título del catálogo */
-}
-
-.catalog-grid {
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(280px, 1fr)
-  ); /* Columnas responsivas */
-  gap: 25px; /* Espacio entre tarjetas */
-  max-width: 1200px; /* Limitar ancho máximo del grid */
-  margin: 0 auto; /* Centrar el grid */
-  padding: 0 15px; /* Padding lateral para el grid en pantallas pequeñas */
-}
-
-.catalog-card {
-  background-color: #fff;
-  border-radius: 10px;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-  overflow: hidden; /* Para que la imagen no se desborde si es más grande */
-  text-align: left;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  text-decoration: none; /* Para que toda la tarjeta sea un enlace sin subrayado */
-  color: inherit; /* Heredar color de texto */
-  display: flex; /* Para estructura interna si es necesario */
-  flex-direction: column;
-}
-
-.catalog-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-}
-
-.catalog-card-thumbnail {
-  width: 100%;
-  height: 160px; /* Altura fija para la miniatura */
-  background-color: #e9ecef; /* Color placeholder para la miniatura */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.2em;
-  color: #adb5bd;
-  /* Podrías usar una imagen de fondo:
-            background-image: url('path/to/thumbnail.jpg');
-            background-size: cover;
-            background-position: center;
-            */
-}
-
-.catalog-card-content {
-  padding: 20px;
-}
-
-.catalog-card-content h4 {
-  font-size: 1.25em;
-  color: #34495e;
-  margin-bottom: 10px;
-}
-
-.catalog-card-content p {
-  font-size: 0.9em;
-  line-height: 1.6;
-  color: #555;
-  /* Limitar número de líneas para la descripción (opcional) */
-  /* display: -webkit-box; */
-  /* -webkit-line-clamp: 3; */
-  /* -webkit-box-orient: vertical; */
-  /* overflow: hidden; */
-}
-
-/* Estilos para el catálogo de secciones - Mover a mystyle.css preferiblemente */
-.section-catalog {
-  padding: 40px 0; /* Aumentar padding vertical */
+  padding: 40px 0;
   text-align: center;
   background-color: #f0f2f5;
-  margin-top: 30px; /* Espacio después de la card_prin */
+  margin-top: 30px;
 }
-
 .section-catalog h2 {
-  font-size: 1.9em; /* Un poco más grande */
+  font-size: 1.9em;
   color: #2c3e50;
-  margin-bottom: 35px; /* Más espacio */
+  margin-bottom: 35px;
 }
-
 .catalog-grid {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(300px, 1fr)
-  ); /* Ajustar minmax si es necesario */
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 30px;
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 20px;
 }
-
 .catalog-card {
   background-color: #fff;
   border-radius: 15px;
@@ -1029,66 +841,37 @@ nav.tabs-months {
   flex-direction: column;
   border: 1px solid #e0e0e0;
 }
-
 .catalog-card:hover {
   transform: translateY(-8px) scale(1.02);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
 }
-
 .catalog-card-thumbnail {
   width: 100%;
-  height: 200px; /* Altura para la miniatura de imagen */
-  background-color: #e9ecef; /* Color de fondo si la imagen no carga */
+  height: 200px;
+  background-color: #e9ecef;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden; /* Importante para object-fit: cover */
+  overflow: hidden;
 }
-
 .catalog-card-thumbnail img {
   width: 100%;
   height: 100%;
-  object-fit: cover; /* La imagen cubrirá el área, puede recortarse */
-  /* O usa object-fit: contain; si prefieres que se vea toda la imagen,
-               aunque podría dejar espacios si las proporciones no coinciden. */
-  display: block; /* Para quitar espacio extra debajo de la imagen */
+  object-fit: cover;
+  display: block;
 }
-
 .catalog-card-content {
   padding: 20px;
   flex-grow: 1;
 }
-
 .catalog-card-content h4 {
   font-size: 1.25em;
   color: #34495e;
   margin-top: 0;
   margin-bottom: 10px;
 }
-
 .catalog-card-content p {
   font-size: 0.9em;
   line-height: 1.6;
   color: #555;
 }
-
-/* ----- Estilos para Móviles Pequeños (hasta 480px de ancho) ----- */
-/* Este es el segundo bloque @media (max-width:480px). El primero estaba más arriba. */
-@media (max-width: 480px) {
-  body {
-    font-size: 12px; /* Reducir más el tamaño de fuente base */
-  }
-
-  aside.sidebar {
-    /* Sidebar más compacto */
-    max-height: 150px;
-    padding: 10px;
-  }
-  /* Estilos para .main-content, .titulo h1, .titulo h2, .menu_bar ul, .card, .tab-list li
-     fueron definidos en el primer bloque @media (max-width:480px). */
-
-  aside.sidebar h3 {
-    /* Este estilo es nuevo o diferente al del primer bloque @media (max-width:480px) */
-    font-size: 1.143em;
-  }
-} /* Cierre del segundo @media (max-width:480px) */

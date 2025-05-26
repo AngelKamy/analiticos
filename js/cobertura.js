@@ -1,13 +1,19 @@
 import { datos, detalles } from './JSONdatos.js';
 
 document.addEventListener('DOMContentLoaded', function () {
-    const anoSelect = document.getElementById('anoSelect');
-    const mesSelect = document.getElementById('mesSelect');
-    const unidadSelect = document.getElementById('unidadSelect');
-    const grupoEdadSelect = document.getElementById('grupoEdadSelect');
+    // Contenedores de las pestañas
+    const yearTabsContainer = document.getElementById('yearTabsCobertura');
+    const monthTabsContainer = document.getElementById('monthTabsCobertura');
+    const unitTabsContainer = document.getElementById('unitTabsCobertura');
+    const ageGroupTabsContainer = document.getElementById('ageGroupTabsCobertura');
+
+    // Elementos para gráficos y detalles
     const cardsGrid = document.getElementById('cardsGrid');
     const tarjetaDetalleInfo = document.getElementById('detalleInfo');
     const textoDetalle = document.getElementById('textoDetalle');
+
+    // Almacenamiento de selecciones actuales
+    let selectedYear, selectedMonth, selectedUnit, selectedAgeGroup;
 
     const coloresPorGrupoEdad = {
         'Niño': '#239B56',
@@ -15,104 +21,246 @@ document.addEventListener('DOMContentLoaded', function () {
         'Mujer': '#C0392B',
         'Hombre': '#566573',
         'Adulto Mayor': '#F39C12',
-        'Toda la Unidad': '#FF00B4'
+        'Toda la Unidad': '#FF00B4', // Color para el radar consolidado
+        'Todos los grupos': '#7f8c8d' // Un color neutro para la pestaña en sí
     };
 
-    // Funciones para inicializar selects
-    function inicializarSelect(select, placeholder, opciones) {
-        select.innerHTML = '';
-        const placeholderOption = new Option(placeholder, '');
-        placeholderOption.disabled = true;
-        placeholderOption.selected = true;
-        select.add(placeholderOption);
-        opciones.forEach(opcion => select.add(new Option(opcion, opcion)));
-    }
+    const monthOrder = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
-    function initAnoSelect() {
-        const años = Object.keys(datos);
-        inicializarSelect(anoSelect, 'Seleccione año', años);
-        if (años.length > 0) {
-            anoSelect.value = años[0];
-            actualizarMesSelect();
+    // --- FUNCIONES PARA CARGAR PESTAÑAS ---
+    function cargarAnosTabs() {
+        yearTabsContainer.innerHTML = '';
+        const anos = Object.keys(datos).sort((a, b) => parseInt(b) - parseInt(a));
+
+        if (anos.length > 0) {
+            selectedYear = selectedYear || anos[0];
+
+            anos.forEach(ano => {
+                const li = document.createElement('li');
+                li.textContent = ano;
+                li.dataset.year = ano;
+                if (ano === selectedYear) {
+                    li.classList.add('active');
+                }
+                li.addEventListener('click', function () {
+                    yearTabsContainer.querySelector('.active')?.classList.remove('active');
+                    this.classList.add('active');
+                    selectedYear = this.dataset.year;
+                    selectedMonth = null;
+                    selectedUnit = null;
+                    selectedAgeGroup = null;
+                    cargarMesesTabs();
+                });
+                yearTabsContainer.appendChild(li);
+            });
+            cargarMesesTabs();
         }
     }
 
-    function actualizarMesSelect() {
-        const año = anoSelect.value;
-        const meses = Object.keys(datos[año] || {});
-        inicializarSelect(mesSelect, 'Seleccione mes', meses);
+    function cargarMesesTabs() {
+        monthTabsContainer.innerHTML = '';
+        unitTabsContainer.innerHTML = '';
+        ageGroupTabsContainer.innerHTML = '';
+        cardsGrid.innerHTML = '';
+
+        if (!selectedYear || !datos[selectedYear]) {
+            selectedMonth = null;
+            selectedUnit = null;
+            selectedAgeGroup = null;
+            actualizarGraficos();
+            return;
+        }
+
+        const meses = Object.keys(datos[selectedYear]).sort((a, b) => monthOrder.indexOf(a) - monthOrder.indexOf(b));
+
         if (meses.length > 0) {
-            mesSelect.value = meses[0];
-            actualizarUnidadSelect();
-        }
-    }
+            selectedMonth = selectedMonth && datos[selectedYear][selectedMonth] ? selectedMonth : meses[0];
 
-    function actualizarUnidadSelect() {
-        const año = anoSelect.value;
-        const mes = mesSelect.value;
-        if (año && mes) {
-            const unidades = datos[año][mes].map(u => u.nombre);
-            inicializarSelect(unidadSelect, 'Seleccione unidad', unidades);
-            if (unidades.length > 0) {
-                unidadSelect.value = unidades[0];
-                actualizarGrupoEdadSelect();
-            }
-        }
-    }
-
-    function actualizarGrupoEdadSelect() {
-        const año = anoSelect.value;
-        const mes = mesSelect.value;
-        const unidad = unidadSelect.value;
-        if (año && mes && unidad) {
-            const unidadDatos = datos[año][mes].find(u => u.nombre === unidad);
-            const grupos = Object.keys(unidadDatos.gruposEdad);
-            inicializarSelect(grupoEdadSelect, 'Seleccione grupo', ['todos', ...grupos]);
-            grupoEdadSelect.value = 'todos';
+            meses.forEach(mes => {
+                const li = document.createElement('li');
+                li.textContent = mes;
+                li.dataset.month = mes;
+                if (mes === selectedMonth) {
+                    li.classList.add('active');
+                }
+                li.addEventListener('click', function () {
+                    monthTabsContainer.querySelector('.active')?.classList.remove('active');
+                    this.classList.add('active');
+                    selectedMonth = this.dataset.month;
+                    selectedUnit = null;
+                    selectedAgeGroup = null;
+                    cargarUnidadesTabs();
+                });
+                monthTabsContainer.appendChild(li);
+            });
+            cargarUnidadesTabs();
+        } else {
+            selectedMonth = null;
+            selectedUnit = null;
+            selectedAgeGroup = null;
             actualizarGraficos();
         }
     }
 
-    // Función principal para actualizar gráficos
-    function actualizarGraficos() {
-        d3.selectAll('.card').remove();
+    function cargarUnidadesTabs() {
+        unitTabsContainer.innerHTML = '';
+        ageGroupTabsContainer.innerHTML = '';
+        cardsGrid.innerHTML = '';
 
-        const año = anoSelect.value;
-        const mes = mesSelect.value;
-        const unidad = unidadSelect.value;
-        const grupo = grupoEdadSelect.value;
+        if (!selectedYear || !selectedMonth || !datos[selectedYear]?.[selectedMonth]) {
+            selectedUnit = null;
+            selectedAgeGroup = null;
+            actualizarGraficos();
+            return;
+        }
 
-        if (!año || !mes || !unidad || !grupo) return;
+        const unidades = datos[selectedYear][selectedMonth].map(u => u.nombre).sort();
 
-        const unidadDatos = datos[año][mes].find(u => u.nombre === unidad);
-        const grupos = (grupo === 'todos') ? unidadDatos.gruposEdad : { [grupo]: unidadDatos.gruposEdad[grupo] };
+        if (unidades.length > 0) {
+            const unidadPreviamenteSeleccionada = selectedUnit;
+            selectedUnit = unidades.includes(unidadPreviamenteSeleccionada) ? unidadPreviamenteSeleccionada : unidades[0];
 
-        Object.entries(grupos).forEach(([grupoEdad, datosGrupo]) => {
-            crearRadarChart(grupoEdad, datosGrupo, unidad);
-        });
+            unidades.forEach(unidadNombre => {
+                const li = document.createElement('li');
+                li.textContent = unidadNombre;
+                li.dataset.unit = unidadNombre;
+                if (unidadNombre === selectedUnit) {
+                    li.classList.add('active');
+                }
+                li.addEventListener('click', function () {
+                    unitTabsContainer.querySelector('.active')?.classList.remove('active');
+                    this.classList.add('active');
+                    selectedUnit = this.dataset.unit;
+                    selectedAgeGroup = null;
+                    cargarGruposEdadTabs();
+                });
+                unitTabsContainer.appendChild(li);
+            });
+            cargarGruposEdadTabs();
+        } else {
+            selectedUnit = null;
+            selectedAgeGroup = null;
+            actualizarGraficos();
+        }
     }
 
-    // Crear gráfico radar con D3.js (suavizado moderado y fill correcto)
-    function crearRadarChart(grupoEdad, datosGrupo, unidadMedica) {
-        const width = 300, height = 300; // Tamaño reducido para contener mejor los elementos
-        const radius = Math.min(width, height) / 2 - 45; // Radio más pequeño para espacio de etiquetas
-        const labelRadius = radius * 0.85; // Radio específico para posicionamiento de etiquetas
+    function cargarGruposEdadTabs() {
+        ageGroupTabsContainer.innerHTML = '';
+        cardsGrid.innerHTML = '';
+
+        if (!selectedYear || !selectedMonth || !selectedUnit) {
+            selectedAgeGroup = null;
+            actualizarGraficos();
+            return;
+        }
+
+        const unidadData = datos[selectedYear]?.[selectedMonth]?.find(u => u.nombre === selectedUnit);
+        if (!unidadData || !unidadData.gruposEdad) {
+            selectedAgeGroup = null;
+            actualizarGraficos();
+            return;
+        }
+
+        const ordenGruposDemograficos = ['Niño', 'Adolescente', 'Mujer', 'Hombre', 'Adulto Mayor'];
+        const gruposDemograficosExistentes = ordenGruposDemograficos.filter(g => unidadData.gruposEdad[g]);
+
+        const opcionesPestanas = ['Todos los grupos'];
+        if (unidadData.gruposEdad['Toda la Unidad']) {
+            opcionesPestanas.push('Toda la Unidad');
+        }
+        opcionesPestanas.push(...gruposDemograficosExistentes);
+
+        const grupoPreviamenteSeleccionado = selectedAgeGroup;
+        selectedAgeGroup = opcionesPestanas.includes(grupoPreviamenteSeleccionado) ? grupoPreviamenteSeleccionado : 'Todos los grupos';
+
+        opcionesPestanas.forEach(grupoNombre => {
+            const li = document.createElement('li');
+            li.textContent = grupoNombre.replace(/([A-Z])/g, ' $1').replace(/^Todos /, 'Todos ').trim();
+            li.dataset.agegroup = grupoNombre;
+            if (grupoNombre === selectedAgeGroup) {
+                li.classList.add('active');
+            }
+            li.addEventListener('click', function () {
+                ageGroupTabsContainer.querySelector('.active')?.classList.remove('active');
+                this.classList.add('active');
+                selectedAgeGroup = this.dataset.agegroup;
+                actualizarGraficos();
+            });
+            ageGroupTabsContainer.appendChild(li);
+        });
+        actualizarGraficos();
+    }
+
+    // --- FUNCIÓN PRINCIPAL PARA ACTUALIZAR GRÁFICOS ---
+    function actualizarGraficos() {
+        d3.select(cardsGrid).selectAll('.card').remove();
+
+        if (!selectedYear || !selectedMonth || !selectedUnit || !selectedAgeGroup) {
+            cardsGrid.innerHTML = '<p class="no-data-message" style="text-align:center; padding: 20px;">Por favor, complete todas las selecciones de filtros para mostrar los datos.</p>';
+            return;
+        }
+
+        const unidadDatos = datos[selectedYear]?.[selectedMonth]?.find(u => u.nombre === selectedUnit);
+
+        if (!unidadDatos || !unidadDatos.gruposEdad) { // Verificación añadida para gruposEdad
+            cardsGrid.innerHTML = `<p class="no-data-message" style="text-align:center; padding: 20px;">No hay datos de grupos de edad para la unidad ${selectedUnit} en ${selectedMonth} de ${selectedYear}.</p>`;
+            return;
+        }
+
+        if (selectedAgeGroup === 'Todos los grupos') {
+            const ordenGruposDemograficos = ['Niño', 'Adolescente', 'Mujer', 'Hombre', 'Adulto Mayor'];
+            const gruposAMostrarIndividuales = ordenGruposDemograficos.filter(g => unidadDatos.gruposEdad[g]);
+
+            let graficosRenderizados = 0;
+
+            gruposAMostrarIndividuales.forEach(grupo => {
+                const datosDeEsteGrupo = unidadDatos.gruposEdad[grupo];
+                if (datosDeEsteGrupo && datosDeEsteGrupo.valores && datosDeEsteGrupo.labels) {
+                    crearRadarChart(grupo, datosDeEsteGrupo, selectedUnit, selectedMonth, selectedYear);
+                    graficosRenderizados++;
+                }
+            });
+
+            // AÑADIDO: Mostrar también el gráfico de "Toda la Unidad" si existe
+            const datosTodaLaUnidad = unidadDatos.gruposEdad['Toda la Unidad'];
+            if (datosTodaLaUnidad && datosTodaLaUnidad.valores && datosTodaLaUnidad.labels) {
+                crearRadarChart('Toda la Unidad', datosTodaLaUnidad, selectedUnit, selectedMonth, selectedYear);
+                graficosRenderizados++;
+            }
+
+            if (graficosRenderizados === 0) {
+                cardsGrid.innerHTML = `<p class="no-data-message" style="text-align:center; padding: 20px;">No hay grupos demográficos para mostrar en ${selectedUnit}.</p>`;
+            }
+
+        } else { // Caso para 'Toda la Unidad' (si se selecciona directamente) o un grupo demográfico específico
+            const datosGrupoSeleccionado = unidadDatos.gruposEdad[selectedAgeGroup];
+            if (datosGrupoSeleccionado && datosGrupoSeleccionado.valores && datosGrupoSeleccionado.labels) {
+                crearRadarChart(selectedAgeGroup, datosGrupoSeleccionado, selectedUnit, selectedMonth, selectedYear);
+            } else {
+                cardsGrid.innerHTML = `<p class="no-data-message" style="text-align:center; padding: 20px;">No hay datos disponibles para '${selectedAgeGroup.replace(/([A-Z])/g, ' $1').trim()}' en la selección actual.</p>`;
+            }
+        }
+    }
+
+    // --- CREAR GRÁFICO RADAR (D3.js) ---
+    function crearRadarChart(grupoEdad, datosGrupo, unidadMedica, mes, ano) {
+        const width = 280, height = 280;
+        const radius = Math.min(width, height) / 2 - 45;
 
         const card = d3.select(cardsGrid)
             .append('div')
             .attr('class', 'card')
             .style('width', `${width + 20}px`)
-            .style('height', `${height + 60}px`)
-            .on('mouseenter', () => mostrarDetalles(grupoEdad, datosGrupo, unidadMedica))
+            .style('height', `${height + 70}px`)
+            .on('mouseenter', (event) => mostrarDetalles(event, grupoEdad, datosGrupo, unidadMedica, mes, ano))
             .on('mouseleave', () => tarjetaDetalleInfo.style.display = 'none');
 
-        // Título de la tarjeta
         card.append("div")
             .attr("class", "card-title")
-            .style("color", coloresPorGrupoEdad[grupoEdad])
+            .style("color", coloresPorGrupoEdad[grupoEdad] || '#333')
             .html(`
-                <h3>${grupoEdad}</h3>
-                <small>${unidadMedica}</small>
+                <h3>${grupoEdad.replace(/([A-Z])/g, ' $1').trim()}</h3>
+                <small>${unidadMedica} - ${mes} ${ano}</small>
             `);
 
         const svg = card.append('svg')
@@ -121,11 +269,8 @@ document.addEventListener('DOMContentLoaded', function () {
             .append('g')
             .attr('transform', `translate(${width / 2}, ${height / 2})`);
 
-        const maxValor = d3.max(datosGrupo.valores) || 100;
-        const escala = d3.scaleLinear()
-            .domain([0, maxValor])
-            .range([0, radius]);
-
+        const maxValor = Math.max(100, d3.max(datosGrupo.valores) || 100);
+        const escala = d3.scaleLinear().domain([0, maxValor]).range([0, radius]);
         const anguloSlice = (2 * Math.PI) / datosGrupo.labels.length;
 
         const line = d3.lineRadial()
@@ -133,263 +278,172 @@ document.addEventListener('DOMContentLoaded', function () {
             .radius(d => escala(d))
             .curve(d3.curveLinearClosed);
 
-        // Ejes mejorados
         svg.selectAll(".axis")
             .data(datosGrupo.labels)
-            .enter()
-            .append("line")
+            .enter().append("line")
             .attr("x1", 0).attr("y1", 0)
-            .attr("x2", (_, i) => Math.sin(anguloSlice * i) * radius * 0.95)
-            .attr("y2", (_, i) => -Math.cos(anguloSlice * i) * radius * 0.95)
-            .attr("stroke", "#bdc3c7")
-            .attr("stroke-width", 1.5)
-            .attr("stroke-dasharray", "2 3");
+            .attr("x2", (_, i) => Math.sin(anguloSlice * i) * radius)
+            .attr("y2", (_, i) => -Math.cos(anguloSlice * i) * radius)
+            .attr("stroke", "#CDCDCD")
+            .attr("stroke-width", 1)
+            .attr("stroke-dasharray", "3 3");
 
-        // Polígono principal con animación
-        const valoresCerrados = [...datosGrupo.valores, datosGrupo.valores[0]];
+        const niveles = 5;
+        for (let j = 0; j < niveles; j++) {
+            svg.append("circle")
+                .attr("cx", 0)
+                .attr("cy", 0)
+                .attr("r", (radius / niveles) * (j + 1))
+                .style("fill", "none")
+                .style("stroke", "#CDCDCD")
+                .style("stroke-dasharray", "1 2")
+                .style("stroke-width", 0.5);
+        }
 
-        const valoresDesdeCentro = new Array(valoresCerrados.length).fill(0);
-
+        const valoresDesdeCentro = new Array(datosGrupo.valores.length).fill(0);
         const path = svg.append("path")
             .datum(valoresDesdeCentro)
             .attr("d", line)
-            .attr("fill", coloresPorGrupoEdad[grupoEdad])
+            .attr("fill", coloresPorGrupoEdad[grupoEdad] || '#3498db')
             .attr("fill-opacity", 0)
-            .attr("stroke", coloresPorGrupoEdad[grupoEdad])
-            .attr("stroke-width", 3)
-            .attr("opacity", 1);
+            .attr("stroke", coloresPorGrupoEdad[grupoEdad] || '#3498db')
+            .attr("stroke-width", 2.5);
 
-        // Transición hacia los valores reales
         path.transition()
-            .duration(800)
+            .duration(1000)
             .ease(d3.easeCubicOut)
             .attrTween("d", function () {
-                const interpolador = d3.interpolate(valoresDesdeCentro, valoresCerrados);
+                const interpolador = d3.interpolate(valoresDesdeCentro, datosGrupo.valores);
                 return t => line(interpolador(t));
             })
-            .attr("fill-opacity", 0.2);
+            .style("fill-opacity", 0.3);
 
-
-        // Puntos de datos
-        svg.selectAll(".punto")
+        svg.selectAll(".punto-dato")
             .data(datosGrupo.valores)
-            .enter()
-            .append("circle")
-            .attr("class", "punto")
+            .enter().append("circle")
+            .attr("class", "punto-dato")
             .attr("cx", (d, i) => Math.sin(anguloSlice * i) * escala(d))
             .attr("cy", (d, i) => -Math.cos(anguloSlice * i) * escala(d))
-            .attr("r", 3)
+            .attr("r", 3.5)
             .attr("fill", "white")
-            .attr("stroke", coloresPorGrupoEdad[grupoEdad])
+            .attr("stroke", coloresPorGrupoEdad[grupoEdad] || '#3498db')
             .attr("stroke-width", 1.5)
-            .style("opacity", 0)
-            .transition()
-            .delay(600)
-            .style("opacity", 1);
-        // Dentro de la sección de puntos:
-        const puntos = svg.selectAll(".punto")
-            .data(datosGrupo.valores)
-            .enter()
-            .append("circle")
-            .attr("class", "punto")
-            // ... (resto de atributos)
-            .on('mouseover', function (event, d) {
-                d3.select(this).transition().duration(100)
-                    .attr('r', 6)
-                    .attr('stroke-width', 3);
-
-                // Resaltar etiqueta correspondiente
-                d3.selectAll(`.label: nth-child(${i + 1})`)
-                    .transition()
-                    .style('font-weight', '900')
-                    .style('font-size', '11px');
-            })
-            .on('mouseout', function (event, d) {
-                d3.select(this).transition().duration(100)
-                    .attr('r', 4)
-                    .attr('stroke-width', 2);
-
-                d3.selectAll('.label')
-                    .transition()
-                    .style('font-weight', '600')
-                    .style('font-size', '10px');
-            });
-
-        // === CÁLCULO Y ETIQUETA DEL PROMEDIO ===
-        const calcularPromedio = (valores) => {
-            const suma = valores.reduce((a, b) => a + b, 0);
-            return (suma / valores.length).toFixed(1);
-        };
-
-        const promedio = calcularPromedio(datosGrupo.valores);
-
-        card.append("div")
-            .attr("class", "promedio")
-            .style("position", "absolute")
-            .style("bottom", "10px")
-            .style("left", "50%")
-            .style("transform", "translateX(-50%)")
-            .style("background", "rgba(0,0,0,0.7)")
-            .style("color", "white")
-            .style("padding", "4px 8px")
-            .style("border-radius", "4px")
-            .style("font-size", "12px")
-            .html(`Total: ${promedio}%`);
-        // Etiquetas inteligentes
-        // Dentro de crearRadarChart, modificar la sección de etiquetas:
-        svg.selectAll(".label")
-            .data(datosGrupo.labels)
-            .enter()
-            .append("text")
-            .attr("class", "label")
-            .attr("x", (_, i) => Math.sin(anguloSlice * i) * (radius * 0.75)) // Reducir distancia
-            .attr("y", (_, i) => -Math.cos(anguloSlice * i) * (radius * 0.75))
-            .html((d, i) => {
-                const value = datosGrupo.valores[i].toFixed(1);
-                return `<tspan class="bullet" fill="${coloresPorGrupoEdad[grupoEdad]}">●</tspan> 
-            <tspan class="label-text" dx="5">${d}: ${value}%</tspan>`;
-            })
-            .style("font-size", "10px")
-            .style("font-weight", "600")
-            .style("text-anchor", "middle")
-            .style("cursor", "pointer")
             .style("opacity", 0)
             .transition()
             .delay(800)
             .style("opacity", 1);
+
+        svg.selectAll(".label-eje")
+            .data(datosGrupo.labels)
+            .enter().append("text")
+            .attr("class", "label-eje")
+            .attr("x", (_, i) => Math.sin(anguloSlice * i) * (radius * 1.20))
+            .attr("y", (_, i) => -Math.cos(anguloSlice * i) * (radius * 1.20))
+            .text(d => d)
+            .style("font-size", "8px")
+            .style("font-weight", "500")
+            .style("fill", "#444")
+            .attr("text-anchor", (d, i) => {
+                const angle = (anguloSlice * i) % (2 * Math.PI);
+                if (Math.abs(angle - 0) < 0.01 || Math.abs(angle - Math.PI) < 0.01) return "middle";
+                if (angle > 0 && angle < Math.PI) return "start";
+                return "end";
+            })
+            .attr("dy", (d, i) => {
+                const angle = (anguloSlice * i) % (2 * Math.PI);
+                if (Math.abs(angle - Math.PI / 2) < 0.01) return "-0.4em";
+                if (Math.abs(angle - 3 * Math.PI / 2) < 0.01) return "1em";
+                return "0.35em";
+            })
+            .style("opacity", 0)
+            .transition()
+            .delay(800)
+            .style("opacity", 1);
+
+        const calcularPromedio = (valores) => {
+            if (!valores || valores.length === 0) return "N/A";
+            const suma = valores.reduce((a, b) => a + b, 0);
+            return (suma / valores.length).toFixed(1);
+        };
+        const promedio = calcularPromedio(datosGrupo.valores);
+        card.append("div")
+            .attr("class", "promedio")
+            .html(`Cobertura: <strong>${promedio}%</strong>`);
     }
 
-    
-
-    // Tooltip
-    // Modificar la función mostrarDetalles:
-    function mostrarDetalles(grupoEdad, datosGrupo, unidadMedica) {
+    // --- TOOLTIP (Mostrar Detalles) ---
+    function mostrarDetalles(event, grupoEdad, datosGrupo, unidadMedica, mes, ano) {
         const detallesGrupo = detalles[grupoEdad] || [];
-        const html = detallesGrupo.map((detalle, i) =>
-            `<li>
-            <span class="bullet" style="color:${coloresPorGrupoEdad[grupoEdad]}">●</span>
-            <strong>${detalle}:</strong> 
-            <span class="valor_detalle">${datosGrupo.valores[i]?.toFixed(1) || 'N/A'}%</span>
-        </li>`
-        ).join('');
+        let html = "";
 
-        textoDetalle.innerHTML = `
-        <div class="tooltip-header">
-            <h4>${unidadMedica}</h4>
-            <span class="grupo-edad" style="color:${coloresPorGrupoEdad[grupoEdad]}">${grupoEdad}</span>
-        </div>
-        <ul>${html}</ul>
-    `;
+        if (grupoEdad === 'Toda la Unidad') {
+            html = datosGrupo.labels.map((labelGrupo, i) => {
+                const valorPromedioGrupo = datosGrupo.valores[i]?.toFixed(1) || 'N/A';
+                return `<li>
+                    <span class="bullet" style="color:${coloresPorGrupoEdad[labelGrupo] || '#7f8c8d'}">●</span>
+                    <strong>${labelGrupo.replace(/([A-Z])/g, ' $1').trim()}:</strong> 
+                    <span class="valor_detalle">${valorPromedioGrupo}%</span>
+                </li>`;
+            }).join('');
+        } else {
+            html = datosGrupo.labels.map((labelAccion, i) => {
+                const descripcionAccion = detallesGrupo[i] || labelAccion;
+                return `<li>
+                    <span class="bullet" style="color:${coloresPorGrupoEdad[grupoEdad] || '#7f8c8d'}">●</span>
+                    <strong>${descripcionAccion}:</strong> 
+                    <span class="valor_detalle">${datosGrupo.valores[i]?.toFixed(1) || 'N/A'}%</span>
+                </li>`;
+            }).join('');
+        }
+
+        const tituloDetalleH1 = document.getElementById('tituloDetalle');
+        if (tituloDetalleH1) {
+            tituloDetalleH1.innerHTML = `${unidadMedica} - ${grupoEdad.replace(/([A-Z])/g, ' $1').trim()}`;
+            tituloDetalleH1.innerHTML += `<br><small style="font-size: 0.8em; color: #ccc;">(${mes} ${ano})</small>`;
+        }
+
+        textoDetalle.innerHTML = `<ul>${html}</ul>`;
         tarjetaDetalleInfo.style.display = 'block';
+
+        const currentCard = event.currentTarget;
+        const cardRect = currentCard.getBoundingClientRect();
+        const tooltipWidth = tarjetaDetalleInfo.offsetWidth;
+        const tooltipHeight = tarjetaDetalleInfo.offsetHeight;
+        const spacing = 15;
+        let left, top;
+
+        if (cardRect.right + tooltipWidth + spacing < window.innerWidth) {
+            left = cardRect.right + spacing;
+            top = cardRect.top + window.scrollY;
+        } else if (cardRect.left - tooltipWidth - spacing > 0) {
+            left = cardRect.left - tooltipWidth - spacing;
+            top = cardRect.top + window.scrollY;
+        } else if (cardRect.bottom + tooltipHeight + spacing < window.innerHeight + window.scrollY) {
+            left = cardRect.left;
+            top = cardRect.bottom + spacing + window.scrollY;
+        } else {
+            left = cardRect.left;
+            top = cardRect.top - tooltipHeight - spacing + window.scrollY;
+        }
+
+        if (top + tooltipHeight > window.innerHeight + window.scrollY) {
+            top = window.innerHeight + window.scrollY - tooltipHeight - spacing;
+        }
+        if (top < window.scrollY) {
+            top = window.scrollY + spacing;
+        }
+        if (left < 0) {
+            left = spacing;
+        }
+        if (left + tooltipWidth > window.innerWidth) {
+            left = window.innerWidth - tooltipWidth - spacing;
+        }
+
+        tarjetaDetalleInfo.style.position = 'absolute';
+        tarjetaDetalleInfo.style.left = `${left}px`;
+        tarjetaDetalleInfo.style.top = `${top}px`;
     }
 
-
-    const tooltip = document.getElementById('detalleInfo');
-    const grid = document.querySelector('.cards_grid');
-
-    document.querySelectorAll('.card').forEach(card => {
-        card.addEventListener('mouseenter', () => {
-            const cardRect = card.getBoundingClientRect();
-            const tooltipWidth = tooltip.offsetWidth;
-            const tooltipHeight = tooltip.offsetHeight;
-            const spacing = 12;
-
-            let left = cardRect.right + spacing;
-            let top = cardRect.top;
-
-            let fitsRight = left + tooltipWidth < window.innerWidth;
-            let fitsBelow = cardRect.bottom + tooltipHeight + spacing < window.innerHeight;
-
-            if (window.innerWidth <= 768 || (!fitsRight && !fitsBelow)) {
-                // En móvil o sin espacio: colocar tooltip fijo abajo del grid
-                const gridRect = grid.getBoundingClientRect();
-                tooltip.style.position = 'absolute';
-                tooltip.style.left = `${gridRect.left}px`;
-                tooltip.style.top = `${gridRect.bottom + spacing + window.scrollY}px`;
-                tooltip.style.bottom = 'auto';
-                tooltip.style.right = 'auto';
-                tooltip.style.width = '300px';
-            } else {
-                // Hay espacio lateral o inferior: usar posición fija cercana a la tarjeta
-                if (!fitsRight) {
-                    left = cardRect.left - tooltipWidth - spacing;
-                }
-
-                if (!fitsBelow) {
-                    top = cardRect.top - tooltipHeight - spacing;
-                }
-
-                tooltip.style.position = 'fixed';
-                tooltip.style.left = `${left}px`;
-                tooltip.style.top = `${top}px`;
-                tooltip.style.bottom = 'auto';
-                tooltip.style.right = 'auto';
-            }
-
-            tooltip.style.display = 'block';
-        });
-
-        card.addEventListener('mouseleave', () => {
-            tooltip.style.display = 'none';
-        });
-
-        
-    });
-
-    
-
-    document.querySelectorAll('.card').forEach(card => {
-        card.addEventListener('mouseenter', () => {
-            const cardRect = card.getBoundingClientRect();
-            const tooltipWidth = tooltip.offsetWidth;
-            const tooltipHeight = tooltip.offsetHeight;
-            const spacing = 10;
-
-            let left = cardRect.right + spacing;
-            let top = cardRect.top;
-
-            // Si no cabe a la derecha, muévelo a la izquierda
-            if (left + tooltipWidth > window.innerWidth) {
-                left = cardRect.left - tooltipWidth - spacing;
-            }
-
-            // Si no cabe a la izquierda, ubícalo debajo de la card
-            if (left < 0) {
-                left = spacing;
-                top = cardRect.bottom + spacing;
-            }
-
-            // Evitar que se salga del borde inferior
-            if (top + tooltipHeight > window.innerHeight) {
-                top = window.innerHeight - tooltipHeight - spacing;
-            }
-
-            // Si estamos en móvil, usar posición fija abajo
-            if (window.innerWidth <= 768) {
-                tooltip.style.left = '5%';
-                tooltip.style.top = 'auto';
-                tooltip.style.right = 'auto';
-                tooltip.style.bottom = '10px';
-            } else {
-                tooltip.style.left = `${left}px`;
-                tooltip.style.top = `${top}px`;
-                tooltip.style.right = 'auto';
-                tooltip.style.bottom = 'auto';
-            }
-
-            tooltip.style.display = 'block';
-        });
-
-        card.addEventListener('mouseleave', () => {
-            tooltip.style.display = 'none';
-        });
-    });
-    // Event listeners
-    anoSelect.addEventListener('change', actualizarGraficos);
-    mesSelect.addEventListener('change', actualizarGraficos);
-    unidadSelect.addEventListener('change', actualizarGraficos);
-    grupoEdadSelect.addEventListener('change', actualizarGraficos);
-
-    // Inicializar
-    initAnoSelect();
+    // --- INICIALIZACIÓN ---
+    cargarAnosTabs();
 });
