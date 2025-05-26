@@ -96,7 +96,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const meses = Object.keys(datos[selectedYear]).sort((a, b) => monthOrder.indexOf(a) - monthOrder.indexOf(b));
         if (meses.length > 0) {
             const prevSelectedMonth = selectedMonth;
-            selectedMonth = prevSelectedMonth && meses.includes(prevSelectedMonth) ? prevSelectedMonth : meses[0];
+            selectedMonth = prevSelectedMonth && meses.includes(prevSelectedMonth) ? prevSelectedMonth : meses[meses.length - 1];
             meses.forEach(mes => {
                 const li = document.createElement('li');
                 li.textContent = mes; li.dataset.month = mes;

@@ -335,8 +335,8 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
         
-        if (!selectedMonth || !sortedMeses.includes(selectedMonth)) {
-             selectedMonth = sortedMeses[0];
+       if (!selectedMonth || !sortedMeses.includes(selectedMonth)) {
+             selectedMonth = sortedMeses[sortedMeses.length - 1]; // Esta línea seleccionará el ÚLTIMO mes por defecto
         }
 
         sortedMeses.forEach((mes) => {
