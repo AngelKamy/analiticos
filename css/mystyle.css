@@ -1017,6 +1017,110 @@ input:checked + .slider:before { transform: translateX(20px); }
   }
 }
 
+        /* Estilos específicos para esta página, si los necesitas */
+        .leyenda-zonas { /* Ya tienes estilos para esto, asegúrate que se vean bien */
+            margin-top: 25px; /* Más espacio después del gráfico */
+        }
+        /* Asegurar que las nuevas listas de pestañas también sean scrollables si es necesario */
+        #yearTabsEndemicos.tab-list-scrollable,
+        #channelTypeTabs.tab-list-scrollable {
+            overflow-x: auto;
+            overflow-y: hidden;
+            white-space: nowrap;
+            scrollbar-width: thin;
+            scrollbar-color: #18bc9c #34495e;
+        }
+        #yearTabsEndemicos.tab-list-scrollable::-webkit-scrollbar,
+        #channelTypeTabs.tab-list-scrollable::-webkit-scrollbar {
+            height: 6px;
+        }
+        #yearTabsEndemicos.tab-list-scrollable::-webkit-scrollbar-track,
+        #channelTypeTabs.tab-list-scrollable::-webkit-scrollbar-track {
+            background: #34495e;
+            border-radius: 3px;
+        }
+        #yearTabsEndemicos.tab-list-scrollable::-webkit-scrollbar-thumb,
+        #channelTypeTabs.tab-list-scrollable::-webkit-scrollbar-thumb {
+            background-color: #18bc9c;
+            border-radius: 3px;
+        }
+
+                .main-content-wrapper-canales {
+            display: flex;
+            gap: 20px; /* Espacio entre el área del gráfico y la barra lateral derecha */
+        }
+
+        .chart-area-canales {
+            flex-grow: 1; /* El área del gráfico ocupa el espacio disponible */
+            min-width: 0; /* Para que flex-grow funcione correctamente */
+        }
+
+        .sidebar-canales {
+            width: 280px; /* Ancho fijo para la barra lateral de opciones y descripción */
+            flex-shrink: 0; /* Evita que se encoja */
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        #chartTypeSelectorVertical {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        #chartTypeSelectorVertical h4 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            color: #2c3e50;
+            text-align: center;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        #chartTypeSelectorVertical ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        #chartTypeSelectorVertical ul li {
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            background-color: #e9ecef;
+            color: #34495e;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            font-size: 0.85em;
+            text-align: center;
+        }
+
+        #chartTypeSelectorVertical ul li:hover {
+            background-color: #d5dbdb;
+        }
+
+        #chartTypeSelectorVertical ul li.active {
+            background-color: #18bc9c;
+            color: white;
+            font-weight: 600;
+        }
+
+        #chartDescriptionArea {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            color: #34495e;
+            min-height: 100px; /* Altura mínima para la descripción */
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            line-height: 1.5;
+        }
+         .leyenda-zonas {
+            margin-top: 25px;
+        }
 /* Se eliminan las media queries específicas para .cards_grid de (min-width: 768px) y (min-width: 1200px)
    ya que repeat(auto-fit, minmax(...)) manejará las columnas. */
 
