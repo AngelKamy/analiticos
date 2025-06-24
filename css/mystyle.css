@@ -1380,3 +1380,70 @@ input:checked + .slider:before { transform: translateX(20px); }
   line-height: 1.6;
   color: #555;
 }
+/* MEJORAS PARA VISUALIZACIÓN DE COBERTURAS EN PANTALLAS < 993px */
+@media (max-width: 992px) {
+
+  /* 1. Hace el grid más flexible y centrado */
+  #cardsGrid {
+    display: grid;
+    /* Se reduce el tamaño mínimo para permitir que más tarjetas quepan cómodamente */
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px; /* Un espacio consistente entre tarjetas */
+    justify-items: center; /* Centra las tarjetas en sus celdas de grid */
+    align-items: start;
+  }
+
+  /* 2. Regla específica para la tarjeta Delegacional */
+  #cardsGrid .card.delegacional-card {
+    /* Hace que la tarjeta delegacional ocupe todo el ancho del grid */
+    grid-column: 1 / -1; 
+    width: auto; /* Permite que se ajuste al contenedor */
+    max-width: 450px; /* Un ancho máximo para que no se vea excesivamente grande */
+    margin: 10px 0; /* Margen vertical para separarla de las otras tarjetas */
+  }
+
+  /* 3. Optimiza el espacio interno de TODAS las tarjetas */
+  .card {
+    padding: 10px; /* Un poco menos de padding para dar más espacio al gráfico */
+    width: 100%; /* Asegura que la tarjeta ocupe el espacio asignado por el grid */
+    max-width: 280px; /* Previene que las tarjetas se estiren demasiado en ciertas resoluciones */
+  }
+
+  /* 4. Mejora el espaciado de la leyenda */
+  #radarLegendContainer {
+    width: 100%; /* La leyenda ya ocupa todo el ancho, lo cual es correcto */
+    margin-top: 25px; /* Añade un espacio claro entre las tarjetas y la leyenda */
+  }
+}
+
+/* Ajustes adicionales para móviles muy pequeños */
+@media (max-width: 480px) {
+  #cardsGrid {
+    /* En la vista de una sola columna, no necesitamos un tamaño mínimo */
+    grid-template-columns: 1fr;
+  }
+  
+  .card {
+     max-width: 100%; /* Permite que la tarjeta ocupe el ancho completo */
+  }
+
+  #cardsGrid .card.delegacional-card {
+     max-width: 100%;
+  }
+
+  /* Coloca este código dentro de la media query @media (max-width: 992px) en tu archivo mystyle.css */
+
+/* --- Mejoras para la visualización y centrado de tarjetas en Coberturas --- */
+.cards_grid {
+    display: flex;           /* Cambiamos de grid a flexbox para facilitar el centrado */
+    flex-wrap: wrap;         /* Permite que las tarjetas se ajusten y pasen a la siguiente línea */
+    justify-content: center; /* Centra las tarjetas horizontalmente en el contenedor */
+    gap: 15px;               /* Un espacio consistente entre las tarjetas */
+}
+
+.card {
+    transform: scale(1);     /* Eliminamos la reducción de escala para que la tarjeta sea más grande y legible */
+    flex-shrink: 0;          /* Evita que las tarjetas flex se encojan si el espacio es reducido */
+}
+}
+
