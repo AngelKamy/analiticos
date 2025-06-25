@@ -28,16 +28,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // --- PALETA DE COLORES (Según tu última especificación) ---
     const COLORS = {
-        ZONA_EPIDEMIA: "#E53935",
-        ZONA_ALERTA: "#FDD835",
-        ZONA_EXITO: "#43A047",
-        MEDIANA_HISTORICA: "#9EADC8",
-        CASOS_ACTUALES: "#1E88E5",
+        ZONA_EPIDEMIA: "#E53935",       // Rojo sólido (Original)
+        ZONA_ALARMA: "#f39c12",         // Naranja sólido (NUEVO)
+        ZONA_ALERTA: "#FDD835",       // Amarillo sólido (Original, ahora es "Zona de seguridad")
+        ZONA_EXITO: "#43A047",        // Verde sólido (Original)
+        MEDIANA_HISTORICA: "rgba(155, 89, 182, 0.5)",  // Morado para la línea
+        CASOS_ACTUALES: "#1E88E5",    // Azul para la línea
         BARRAS_INCIDENCIA: "#1E88E5",
         BARRAS_TENDENCIA: "#64B5F6",
         LINEA_TENDENCIA: "#E53935"
     };
-
     const margin = { top: 40, right: 30, bottom: 70, left: 60 };
     let svgWidth, svgHeight, width, height;
 
@@ -316,16 +316,26 @@ document.addEventListener('DOMContentLoaded', function () {
         svg.append("g").attr("transform", `translate(0,${height})`).call(xAxis);
         svg.append("g").call(d3.axisLeft(yScale));
 
+        // --- Nuevo bloque de código corregido ---
         const areaGenerator = (y0Field, y1Field) => d3.area()
             .x((d, i) => xScale(i + 1))
             .y0(d => yScale(d[y0Field]))
             .y1(d => yScale(d[y1Field]))
             .defined(d => d[y0Field] != null && d[y1Field] != null);
 
-        const dataForAreas = d3.range(chartData.numPeriods).map(i => ({ q1: chartData.q1[i], q3: chartData.q3[i], max: maxCases * 1.1, min: 0 }));
+        // Ahora incluimos la mediana en los datos para las áreas
+        const dataForAreas = d3.range(chartData.numPeriods).map(i => ({
+            q1: chartData.q1[i],
+            median: chartData.median[i], // <-- AÑADIDO
+            q3: chartData.q3[i],
+            max: maxCases * 1.1,
+            min: 0
+        }));
 
+        // Dibujamos las 4 zonas de color
         svg.append("path").datum(dataForAreas).attr("fill", COLORS.ZONA_EXITO).attr("d", areaGenerator('min', 'q1'));
-        svg.append("path").datum(dataForAreas).attr("fill", COLORS.ZONA_ALERTA).attr("d", areaGenerator('q1', 'q3'));
+        svg.append("path").datum(dataForAreas).attr("fill", COLORS.ZONA_ALERTA).attr("d", areaGenerator('q1', 'median')); // Ahora va de Q1 a la Mediana
+        svg.append("path").datum(dataForAreas).attr("fill", COLORS.ZONA_ALARMA).attr("d", areaGenerator('median', 'q3')); // NUEVA ZONA: de Mediana a Q3
         svg.append("path").datum(dataForAreas).attr("fill", COLORS.ZONA_EPIDEMIA).attr("d", areaGenerator('q3', 'max'));
 
         const lineGenerator = d3.line()
